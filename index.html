@@ -2145,10 +2145,16 @@ async function confirmAndSaveEntry() {
     showToast('✅ সফলভাবে সেভ ও সাবমিট হয়েছে!');
     openWhatsappShareModal(payload, randomToken);
   } catch (err) {
+    console.error('Supabase Save Error:', err);
     saveToOfflineQueue(payload);
     currentEntryRecord = { status: 'pending_offline', entered_by_room: roomNo, entered_by_name: finalName };
     renderEntryStatus();
-    showToast('📡 নেটওয়ার্ক সমস্যায় ডাটা অফলাইন কিউতে সেভ হয়েছে—নেট এলে অটো সিঙ্ক হবে।');
+    const errMsg = err?.message || err?.details || '';
+    if (errMsg) {
+      showToast(`⚠️ সেভ ত্রুটি (${errMsg}) — লোকাল কিউতে রাখা হয়েছে`, true);
+    } else {
+      showToast('📡 নেটওয়ার্ক সমস্যায় ডাটা অফলাইন কিউতে সেভ হয়েছে—নেট এলে অটো সিঙ্ক হবে।');
+    }
     openWhatsappShareModal(payload, randomToken);
   }
 }
@@ -2220,7 +2226,7 @@ async function pushEntryToSupabase(payload) {
   let entryId;
   if (existing) {
     entryId = existing.id;
-    const { error: updErr } = await sb.from('meal_entries').update({
+    let { error: updErr } = await sb.from('meal_entries').update({
       entered_by_room: payload.entered_by_room,
       entered_by_name: payload.entered_by_name,
       status: payload.status,
@@ -2228,12 +2234,23 @@ async function pushEntryToSupabase(payload) {
       token_used: false,
       updated_at: new Date().toISOString()
     }).eq('id', entryId);
+
+    // Fallback if approval_token/token_used columns are not yet added in Supabase
+    if (updErr && (updErr.message?.includes('approval_token') || updErr.message?.includes('token_used') || updErr.code === '42703' || updErr.code === 'PGRST204')) {
+      const retry = await sb.from('meal_entries').update({
+        entered_by_room: payload.entered_by_room,
+        entered_by_name: payload.entered_by_name,
+        status: payload.status,
+        updated_at: new Date().toISOString()
+      }).eq('id', entryId);
+      updErr = retry.error;
+    }
     if (updErr) throw updErr;
 
     const { error: delErr } = await sb.from('meal_items').delete().eq('entry_id', entryId);
     if (delErr) throw delErr;
   } else {
-    const { data: inserted, error } = await sb.from('meal_entries').insert({
+    let { data: inserted, error } = await sb.from('meal_entries').insert({
       entry_date: payload.entry_date,
       floor: payload.floor,
       status: payload.status,
@@ -2242,6 +2259,19 @@ async function pushEntryToSupabase(payload) {
       approval_token: tokenToSave,
       token_used: false
     }).select().single();
+
+    // Fallback if approval_token/token_used columns are not yet added in Supabase
+    if (error && (error.message?.includes('approval_token') || error.message?.includes('token_used') || error.code === '42703' || error.code === 'PGRST204')) {
+      const retry = await sb.from('meal_entries').insert({
+        entry_date: payload.entry_date,
+        floor: payload.floor,
+        status: payload.status,
+        entered_by_room: payload.entered_by_room,
+        entered_by_name: payload.entered_by_name
+      }).select().single();
+      inserted = retry.data;
+      error = retry.error;
+    }
     if (error) throw error;
     entryId = inserted.id;
   }
