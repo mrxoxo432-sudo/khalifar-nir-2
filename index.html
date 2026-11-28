@@ -2083,12 +2083,14 @@ function selectDutyName(name) {
 }
 
 function getFlattenedItems(entryId = null) {
+  const validMemberIds = new Set(allMembers.map(m => m.id));
   const flatItems = [];
   activeRooms.forEach(r => {
     if (!r.roomNo) return;
     r.people.forEach(p => {
+      const safeMemberId = (p.sid && validMemberIds.has(p.sid)) ? p.sid : null;
       const obj = {
-        member_id: p.sid || null,
+        member_id: safeMemberId,
         room_no: r.roomNo,
         member_name: p.name || 'Guest',
         sokal: !!p.sokal,
@@ -2278,7 +2280,12 @@ async function pushEntryToSupabase(payload) {
 
   const itemsWithId = payload.items.map(it => ({ ...it, entry_id: entryId }));
   if (itemsWithId.length) {
-    const { error: itemErr } = await sb.from('meal_items').insert(itemsWithId);
+    let { error: itemErr } = await sb.from('meal_items').insert(itemsWithId);
+    if (itemErr && (itemErr.code === '23503' || itemErr.message?.includes('meal_items_member_id_fkey'))) {
+      const sanitizedItems = itemsWithId.map(it => ({ ...it, member_id: null }));
+      const retry = await sb.from('meal_items').insert(sanitizedItems);
+      itemErr = retry.error;
+    }
     if (itemErr) throw itemErr;
   }
 }
