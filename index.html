@@ -932,6 +932,7 @@ async function renderMagicReviewPage(token) {
 
     const isApproved = entry.status === 'approved';
     const isRejected = entry.status === 'rejected';
+    const isLinkConsumed = entry.token_used === true || isApproved || isRejected;
 
     container.innerHTML = `
       <!-- Summary Header Card -->
@@ -1001,15 +1002,15 @@ async function renderMagicReviewPage(token) {
                 const sum = (it.sokal ? 1 : 0) + (it.dupur ? 1 : 0) + (it.raat ? 1 : 0);
                 return `
                   <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
-                    <td class="p-3 font-extrabold text-brand-dark">${esc(it.room_no)}</td>
+                    <td class="p-3 font-bold text-brand-dark">${esc(it.room_no)}</td>
                     <td class="p-3 font-semibold text-slate-800">
                       ${esc(it.member_name)}
                       ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">Guest</span>' : ''}
                     </td>
-                    <td class="p-3 text-center font-extrabold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
-                    <td class="p-3 text-center font-extrabold ${it.dupur ? 'text-cyan-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
-                    <td class="p-3 text-center font-extrabold ${it.raat ? 'text-indigo-600' : 'text-slate-300'}">${it.raat ? '✓' : '—'}</td>
-                    <td class="p-3 text-center font-extrabold text-slate-900 bg-emerald-50/50">${sum}</td>
+                    <td class="p-3 text-center font-bold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
+                    <td class="p-3 text-center font-bold ${it.dupur ? 'text-cyan-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
+                    <td class="p-3 text-center font-bold ${it.raat ? 'text-indigo-600' : 'text-slate-300'}">${it.raat ? '✓' : '—'}</td>
+                    <td class="p-3 text-center font-extrabold text-brand-dark bg-emerald-50/40">${sum}</td>
                   </tr>
                 `;
               }).join('')}
@@ -1018,24 +1019,42 @@ async function renderMagicReviewPage(token) {
         </div>
       </div>
 
-      <!-- One-Tap Manager Approve / Reject Action Card -->
-      <div class="bg-white rounded-3xl p-5 border-2 border-emerald-200 shadow-lg space-y-3">
-        <div class="text-center">
-          <h4 class="font-bold text-slate-800 text-sm sm:text-base">সবকিছু ঠিক থাকলে নিচের বাটনে চাপ দিয়ে এপ্রুভ করুন</h4>
-          <p class="text-xs text-slate-500 mt-0.5">কোনো ইউজারনেম বা পাসওয়ার্ডের প্রয়োজন নেই</p>
+      <!-- One-Tap Manager Approve / Reject Action Card (Single-Use + Admin PIN Protected) -->
+      ${isLinkConsumed ? `
+        <div class="bg-white rounded-3xl p-6 border-2 ${isApproved ? 'border-emerald-300 bg-emerald-50/40' : 'border-red-300 bg-red-50/40'} shadow-md text-center space-y-2.5">
+          <div class="w-12 h-12 mx-auto rounded-2xl ${isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} flex items-center justify-center text-2xl font-bold">
+            ${isApproved ? '🔒' : '🚫'}
+          </div>
+          <h4 class="font-serif font-bold text-lg text-slate-800">
+            ${isApproved ? 'এই লিংকটি ইতিমধ্যে ব্যবহার করে Approve করা হয়েছে' : 'এই লিংকটি ইতিমধ্যে ব্যবহার করে Reject করা হয়েছে'}
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+            নিরাপত্তার স্বার্থে প্রতিটি অ্যাপ্রুভাল লিংক শুধুমাত্র একবারই ব্যবহার করা যায়। পুনরায় পরিবর্তন করতে হলে মূল অ্যাপের Manager Portal থেকে লগইন করুন।
+          </p>
         </div>
+      ` : `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-lg space-y-4">
+          <div class="text-center">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full mb-1">Single-Use PIN Verification</span>
+            <h4 class="font-bold text-slate-800 text-base sm:text-lg">সবকিছু ঠিক থাকলে Admin PIN দিয়ে এপ্রুভ করুন</h4>
+            <p class="text-xs text-slate-500 mt-0.5">এই লিংকটি শুধুমাত্র একবারই কাজ করবে</p>
+          </div>
 
-        <div class="flex flex-col sm:flex-row gap-3 pt-1">
-          <button id="magicApproveBtn" onclick="executeMagicLinkAction('${esc(token)}', 'approve', '${esc(entry.entry_date)}', ${entry.floor})" class="flex-1 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-600/30 transition flex items-center justify-center gap-2">
-            <span>✅ Approve & Publish Now</span>
-          </button>
-          ${!isRejected ? `
+          <div class="max-w-xs mx-auto">
+            <label class="block text-xs font-bold text-slate-600 uppercase text-center mb-1.5">🔑 Admin PIN দিন</label>
+            <input type="password" id="magicAdminPinInput" inputmode="numeric" placeholder="••••" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-brand-primary text-center font-extrabold text-xl tracking-[0.35em] outline-none bg-slate-50 focus:bg-white transition">
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button id="magicApproveBtn" onclick="executeMagicLinkAction('${esc(token)}', 'approve', '${esc(entry.entry_date)}', ${entry.floor})" class="flex-1 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+              <span>✅ Approve & Publish Now</span>
+            </button>
             <button id="magicRejectBtn" onclick="executeMagicLinkAction('${esc(token)}', 'reject', '${esc(entry.entry_date)}', ${entry.floor})" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 font-bold text-xs sm:text-sm transition">
               🚫 Reject
             </button>
-          ` : ''}
+          </div>
         </div>
-      </div>
+      `}
     `;
   } catch (err) {
     container.innerHTML = `
@@ -1049,49 +1068,63 @@ async function renderMagicReviewPage(token) {
 }
 
 async function executeMagicLinkAction(token, action, entryDate, floor) {
-  const approveBtn = $('magicApproveBtn');
-  if (approveBtn) {
-    approveBtn.disabled = true;
-    approveBtn.innerHTML = '<span>⏳ প্রসেস হচ্ছে...</span>';
+  const pinInput = $('magicAdminPinInput');
+  const pinValue = pinInput ? pinInput.value.trim() : '';
+
+  if (!pinValue) {
+    showToast('🔑 অনুগ্রহ করে আগে Admin PIN দিন!', true);
+    if (pinInput) pinInput.focus();
+    return;
   }
 
+  const approveBtn = $('magicApproveBtn');
+  const rejectBtn = $('magicRejectBtn');
+  if (approveBtn) {
+    approveBtn.disabled = true;
+    approveBtn.innerHTML = '<span>⏳ PIN যাচাই হচ্ছে...</span>';
+  }
+  if (rejectBtn) rejectBtn.disabled = true;
+
   try {
-    // Try secure RPC first, with safe fallback to direct table update if SQL RPC wasn't run yet
-    let rpcSuccess = false;
     const { data, error } = await sb.rpc('approve_meal_by_token', {
       p_token: token,
+      p_pin: pinValue,
       p_action: action
     });
 
-    if (!error && data?.success) {
-      rpcSuccess = true;
-    } else {
-      const updatePayload = action === 'approve'
-        ? { status: 'approved', approved_by: 'Mess Manager (WhatsApp Link)', approved_at: new Date().toISOString() }
-        : { status: 'rejected', rejected_by: 'Mess Manager (WhatsApp Link)', rejected_at: new Date().toISOString() };
+    if (error) throw error;
 
-      const { error: updErr } = await sb.from('meal_entries')
-        .update(updatePayload)
-        .eq('approval_token', token);
-
-      if (updErr) throw updErr;
-      rpcSuccess = true;
-    }
-
-    if (rpcSuccess) {
-      if (action === 'approve') {
-        triggerFullscreenTickAnimation(`${floor}য় তলার (${entryDate}) মিলের হিসাব সফলভাবে এপ্রুভ ও পাবলিশ করা হয়েছে!`);
-      } else {
-        showToast('🚫 এন্ট্রিটি রিজেক্ট করা হয়েছে');
+    if (!data?.success) {
+      showToast('❌ ' + (data?.message || 'ভুল Admin PIN বা লিংকটি ইতিমধ্যে ব্যবহৃত হয়েছে'), true);
+      if (data?.already_used) {
+        await renderMagicReviewPage(token);
+        return;
       }
-      await renderMagicReviewPage(token);
+      if (approveBtn) {
+        approveBtn.disabled = false;
+        approveBtn.innerHTML = '<span>✅ Approve & Publish Now</span>';
+      }
+      if (rejectBtn) rejectBtn.disabled = false;
+      if (pinInput) {
+        pinInput.value = '';
+        pinInput.focus();
+      }
+      return;
     }
+
+    if (action === 'approve') {
+      triggerFullscreenTickAnimation(`${floor}য় তলার (${entryDate}) মিলের হিসাব সফলভাবে এপ্রুভ ও পাবলিশ করা হয়েছে!`);
+    } else {
+      showToast('🚫 এন্ট্রিটি রিজেক্ট করা হয়েছে এবং লিংকটি লক হয়ে গেছে।');
+    }
+    await renderMagicReviewPage(token);
   } catch (err) {
     showToast('অপারেশন ব্যর্থ হয়েছে: ' + err.message, true);
     if (approveBtn) {
       approveBtn.disabled = false;
       approveBtn.innerHTML = '<span>✅ Approve & Publish Now</span>';
     }
+    if (rejectBtn) rejectBtn.disabled = false;
   }
 }
 
@@ -2192,6 +2225,7 @@ async function pushEntryToSupabase(payload) {
       entered_by_name: payload.entered_by_name,
       status: payload.status,
       approval_token: tokenToSave,
+      token_used: false,
       updated_at: new Date().toISOString()
     }).eq('id', entryId);
     if (updErr) throw updErr;
@@ -2205,7 +2239,8 @@ async function pushEntryToSupabase(payload) {
       status: payload.status,
       entered_by_room: payload.entered_by_room,
       entered_by_name: payload.entered_by_name,
-      approval_token: tokenToSave
+      approval_token: tokenToSave,
+      token_used: false
     }).select().single();
     if (error) throw error;
     entryId = inserted.id;
