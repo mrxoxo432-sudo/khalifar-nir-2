@@ -3,27 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Khalifar Nir-2 | Enterprise Meal & Mess Management</title>
+<title>খলিফার নীড়-২ | স্মার্ট হোস্টেল ও মিল ম্যানেজমেন্ট</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
   tailwind.config = {
     theme: {
       extend: {
         fontFamily: {
-          sans: ['Inter', 'Noto Sans Bengali', 'sans-serif'],
-          serif: ['Fraunces', 'serif'],
+          sans: ['Hind Siliguri', 'Noto Sans Bengali', 'sans-serif'],
+          display: ['Noto Sans Bengali', 'Hind Siliguri', 'sans-serif'],
         },
         colors: {
           brand: {
-            dark: '#092e26',
-            primary: '#114d40',
-            accent: '#d98e04',
-            gold: '#eab64d',
-            tint: '#e6f2ef'
+            dark: '#0f172a',
+            primary: '#1e1b4b',
+            secondary: '#312e81',
+            accent: '#d97706',
+            gold: '#fbbf24',
+            tint: '#eef2ff'
           }
         }
       }
@@ -31,10 +32,17 @@
   }
 </script>
 <style>
-  body { -webkit-tap-highlight-color: transparent; background-color: #f1f5f9; }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    background-color: #f8fafc;
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  }
   .glass-header {
-    background: linear-gradient(130deg, #092e26 0%, #114d40 55%, #166970 100%);
-    border-bottom: 4px solid #eab64d;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+    border-bottom: 4px solid #fbbf24;
+  }
+  .card-elevated {
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
   }
   @keyframes slideUpFade {
     from { opacity: 0; transform: translateY(14px); }
@@ -45,12 +53,11 @@
     animation: slideUpFade 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes pulse-border {
-    0%, 100% { border-color: rgba(234, 182, 77, 0.4); }
-    50% { border-color: rgba(234, 182, 77, 1); }
+    0%, 100% { border-color: rgba(251, 191, 36, 0.45); }
+    50% { border-color: rgba(251, 191, 36, 1); }
   }
   .pending-glow { animation: pulse-border 2s infinite; }
 
-  /* Fullscreen Animated Approval Checkmark & Ripple */
   @keyframes checkCirclePop {
     0% { transform: scale(0.3); opacity: 0; }
     65% { transform: scale(1.08); opacity: 1; }
@@ -88,31 +95,37 @@
   }
 </style>
 </head>
-<body class="text-slate-800 pb-24">
+<body class="text-slate-800 pb-24 antialiased">
 
-  <!-- Offline / Sync Status Banner -->
-  <div id="networkBanner" class="hidden bg-amber-600 text-white text-xs font-semibold py-2 px-4 text-center sticky top-0 z-50 shadow-md flex items-center justify-center gap-2">
+  <!-- অফলাইন / সিঙ্ক স্ট্যাটাস ব্যানার -->
+  <div id="networkBanner" class="hidden bg-amber-600 text-white text-xs font-semibold py-2.5 px-4 text-center sticky top-0 z-50 shadow-md flex items-center justify-center gap-2">
     <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-    <span>আপনি এখন অফলাইনে আছেন। ডাটা লোকালি সেভ হচ্ছে এবং নেটওয়ার্ক আসলে সাথে সাথে অটো সিঙ্ক হবে।</span>
+    <span>আপনি এখন অফলাইনে আছেন। তথ্যগুলো লোকালি সংরক্ষিত হচ্ছে এবং ইন্টারনেট সংযোগ পেলেই স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।</span>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MANAGER MAGIC LINK REVIEW VIEW (NO USERNAME/PASSWORD NEEDED)           -->
-  <!-- ===================================================================== -->
+  <!-- ম্যানেজার ম্যাজিক লিংক রিভিউ পেজ -->
   <section id="magicReviewShell" class="hidden min-h-screen bg-slate-100 pb-16">
-    <header class="glass-header text-white py-6 px-4 shadow-lg">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl border-2 border-brand-gold bg-black/25 flex items-center justify-center font-serif font-bold text-lg text-brand-gold">
-            KN
+    <header class="glass-header text-white py-5 px-4 shadow-xl">
+      <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl border-2 border-brand-gold/80 bg-indigo-950/60 flex items-center justify-center text-brand-gold shadow-inner shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l7-4 7 4v14"/>
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+              <rect x="8" y="9" width="2" height="2" rx="0.5"/>
+              <rect x="14" y="9" width="2" height="2" rx="0.5"/>
+              <rect x="8" y="13" width="2" height="2" rx="0.5"/>
+              <rect x="14" y="13" width="2" height="2" rx="0.5"/>
+            </svg>
           </div>
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-widest text-brand-gold">Manager Instant Review</span>
-            <h1 class="font-serif font-bold text-xl sm:text-2xl">Khalifar Nir-2 · Meal Approval</h1>
+            <span class="text-[11px] font-bold tracking-wider text-brand-gold block">ম্যানেজার তাৎক্ষণিক যাচাইকরণ</span>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">খলিফার নীড়-২ · মিল অনুমোদন</h1>
           </div>
         </div>
-        <button onclick="exitMagicReviewMode()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
-          🏠 মূল অ্যাপে যান
+        <button onclick="exitMagicReviewMode()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+          <span>🏠 মূল পাতায় যান</span>
         </button>
       </div>
     </header>
@@ -125,261 +138,253 @@
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN APPLICATION SHELL                                                -->
-  <!-- ===================================================================== -->
+  <!-- মূল অ্যাপ্লিকেশন শেল -->
   <div id="mainAppShell">
-    <!-- Top Header -->
-    <header class="glass-header text-white pt-5 pb-16 px-4 shadow-lg">
+    <header class="glass-header text-white pt-5 pb-16 px-4 shadow-xl">
       <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl border-2 border-brand-gold bg-black/25 flex items-center justify-center font-serif font-bold text-xl text-brand-gold shadow-inner">
-            KN
+          <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl border-2 border-brand-gold/80 bg-gradient-to-br from-indigo-900 to-slate-900 flex items-center justify-center text-brand-gold shadow-lg shrink-0 p-2.5">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l7-4 7 4v14"/>
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+              <rect x="8" y="9" width="2.2" height="2.2" rx="0.5"/>
+              <rect x="13.8" y="9" width="2.2" height="2.2" rx="0.5"/>
+              <rect x="8" y="13" width="2.2" height="2.2" rx="0.5"/>
+              <rect x="13.8" y="13" width="2.2" height="2.2" rx="0.5"/>
+            </svg>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="font-serif font-bold text-2xl sm:text-3xl tracking-tight">Khalifar Nir-2</h1>
-              <span class="bg-brand-gold/20 text-brand-gold border border-brand-gold/40 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Enterprise</span>
-              <span id="realtimeBadge" class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-white">খলিফার নীড়-২</h1>
+              <span class="bg-brand-gold/20 text-brand-gold border border-brand-gold/40 text-[11px] font-bold px-2.5 py-0.5 rounded-full">ছাত্রাবাস</span>
+              <span id="realtimeBadge" class="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> সক্রিয়
               </span>
             </div>
-            <p class="text-xs sm:text-sm text-emerald-100/90 mt-0.5">Smart Multi-Floor Meal & Duty Management</p>
+            <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">স্মার্ট বহুতল মিল ও ডিউটি ব্যবস্থাপনা সিস্টেম</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
-          <!-- Offline Sync Button -->
-          <button id="syncBtn" onclick="syncOfflineQueue(true)" class="hidden bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition">
-            <span>🔄 Sync (<span id="syncCount">0</span>)</span>
+          <button id="syncBtn" onclick="syncOfflineQueue(true)" class="hidden bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5 transition">
+            <span>🔄 সিঙ্ক (<span id="syncCount">০</span>)</span>
           </button>
 
-          <!-- Manager Auth Status -->
           <div id="authArea">
-            <button onclick="openAuthModal()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl backdrop-blur-sm transition flex items-center gap-1.5">
-              <span>🔐 Manager Portal</span>
+            <button onclick="openAuthModal()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl backdrop-blur-sm transition flex items-center gap-1.5 shadow-sm">
+              <span>🔐 ম্যানেজার পোর্টাল</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Floor & Date Controls -->
-      <div class="max-w-5xl mx-auto mt-5 flex flex-wrap items-center justify-between gap-3 bg-black/20 p-2.5 rounded-2xl border border-white/10">
-        <div class="flex items-center gap-1.5 bg-black/25 p-1 rounded-xl w-full sm:w-auto">
-          <button onclick="openFloorWelcomeModal()" title="ফ্লোর পরিবর্তন করুন" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-brand-gold hover:bg-white/20 transition">🏢</button>
-          <button onclick="selectFloor(1)" id="fl-1" class="floor-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">১ম তলা</button>
-          <button onclick="selectFloor(2)" id="fl-2" class="floor-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">২য় তলা</button>
-          <button onclick="selectFloor(3)" id="fl-3" class="floor-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">৩য় তলা</button>
+      <!-- তলা ও তারিখ নির্বাচন বার -->
+      <div class="max-w-5xl mx-auto mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-950/35 p-2.5 rounded-2xl border border-white/10 backdrop-blur-sm">
+        <div class="flex items-center gap-1.5 bg-slate-950/40 p-1 rounded-xl w-full sm:w-auto">
+          <button onclick="openFloorWelcomeModal()" title="তলা পরিবর্তন করুন" class="px-3 py-2 rounded-lg text-xs font-bold bg-white/10 text-brand-gold hover:bg-white/20 transition shrink-0">🏢</button>
+          <button onclick="selectFloor(1)" id="fl-1" class="floor-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">১ম তলা</button>
+          <button onclick="selectFloor(2)" id="fl-2" class="floor-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">২য় তলা</button>
+          <button onclick="selectFloor(3)" id="fl-3" class="floor-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">৩য় তলা</button>
         </div>
 
-        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-          <span class="text-xs text-emerald-100 font-medium">তারিখ:</span>
-          <input type="date" id="selectedDate" onchange="onDateChange()" class="bg-white/95 text-slate-900 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl border-0 outline-none shadow-sm">
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 px-1 sm:px-0">
+          <span class="text-xs sm:text-sm text-indigo-100 font-semibold">তারিখ নির্বাচন:</span>
+          <input type="date" id="selectedDate" onchange="onDateChange()" class="bg-white text-slate-900 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border-0 outline-none shadow-sm">
         </div>
       </div>
     </header>
 
-    <!-- Main Navigation Tabs -->
+    <!-- প্রধান নেভিগেশন ট্যাব -->
     <div class="max-w-5xl mx-auto px-4 -mt-9">
-      <div id="navTabsContainer" class="bg-white rounded-2xl p-1.5 shadow-md border border-slate-200/80 grid grid-cols-4 gap-1 text-center">
-        <button onclick="switchTab('daily')" id="tab-daily" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>🍽️</span><span>ডেইলি এন্ট্রি</span>
+      <div id="navTabsContainer" class="bg-white rounded-2xl p-1.5 shadow-lg border border-slate-200/90 grid grid-cols-4 gap-1.5 text-center">
+        <button onclick="switchTab('daily')" id="tab-daily" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span class="text-base">🍽️</span><span>দৈনিক এন্ট্রি</span>
         </button>
-        <button onclick="switchTab('monthly')" id="tab-monthly" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>📊</span><span>মাসিক হিসাব</span>
+        <button onclick="switchTab('monthly')" id="tab-monthly" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span class="text-base">📊</span><span>মাসিক হিসাব</span>
         </button>
-        <button onclick="switchTab('duty')" id="tab-duty" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>📅</span><span>ডিউটি ক্যালেন্ডার</span>
+        <button onclick="switchTab('duty')" id="tab-duty" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span class="text-base">📅</span><span>ডিউটি তালিকা</span>
         </button>
-        <button onclick="switchTab('members')" id="tab-members" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>👥</span><span>মেম্বার লিস্ট</span>
+        <button onclick="switchTab('members')" id="tab-members" class="nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5">
+          <span class="text-base">👥</span><span>সদস্য তালিকা</span>
         </button>
-        <!-- Manager Control Tab -->
-        <button onclick="switchTab('manager')" id="tab-manager" class="hidden nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 relative">
-          <span>🛡️</span><span>ম্যানেজার কন্ট্রোল</span>
-          <span id="pendingNavBadge" class="hidden absolute top-1 right-1 bg-amber-500 text-white text-[10px] font-extrabold px-1.5 rounded-full">0</span>
+        <button onclick="switchTab('manager')" id="tab-manager" class="hidden nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 relative">
+          <span class="text-base">🛡️</span><span>নিয়ন্ত্রণ প্যানেল</span>
+          <span id="pendingNavBadge" class="hidden absolute top-1 right-1 bg-amber-500 text-slate-950 text-[10px] font-extrabold px-1.5 rounded-full shadow">০</span>
         </button>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: DAILY MEAL ENTRY & APPROVAL         -->
-    <!-- ========================================== -->
+    <!-- ট্যাব ১: দৈনিক মিল এন্ট্রি ও অনুমোদন -->
     <main id="view-daily" class="max-w-5xl mx-auto px-4 mt-5 space-y-5">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-amber-500">
-          <span class="text-xs font-semibold text-slate-500">সকাল (Sokal)</span>
-          <b id="statSokal" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated border-t-4 border-t-amber-500">
+          <span class="text-xs font-bold text-slate-500">সকালের মিল</span>
+          <b id="statSokal" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">০</b>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-cyan-600">
-          <span class="text-xs font-semibold text-slate-500">দুপুর (Dupur)</span>
-          <b id="statDupur" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated border-t-4 border-t-sky-600">
+          <span class="text-xs font-bold text-slate-500">দুপুরের মিল</span>
+          <b id="statDupur" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">০</b>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm border-t-4 border-t-indigo-600">
-          <span class="text-xs font-semibold text-slate-500">রাত (Raat)</span>
-          <b id="statRaat" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated border-t-4 border-t-indigo-600">
+          <span class="text-xs font-bold text-slate-500">রাতের মিল</span>
+          <b id="statRaat" class="block text-2xl sm:text-3xl font-extrabold text-slate-800 mt-0.5">০</b>
         </div>
-        <div class="bg-brand-dark text-white p-3.5 rounded-2xl shadow-sm border-t-4 border-t-brand-gold">
-          <span class="text-xs font-semibold text-emerald-200">মোট মিল (Total)</span>
-          <b id="statTotal" class="block text-2xl sm:text-3xl font-extrabold text-brand-gold mt-0.5">0</b>
+        <div class="bg-gradient-to-br from-brand-dark to-brand-primary text-white p-4 rounded-2xl card-elevated border-t-4 border-t-brand-gold">
+          <span class="text-xs font-bold text-indigo-200">সর্বমোট মিল</span>
+          <b id="statTotal" class="block text-2xl sm:text-3xl font-extrabold text-brand-gold mt-0.5">০</b>
         </div>
       </div>
 
-      <!-- Status & Manager Action Bar -->
-      <div id="entryStatusCard" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="entryStatusCard" class="bg-white rounded-2xl p-4 border border-slate-200/90 card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="flex items-start gap-3">
-          <div id="statusIcon" class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shrink-0">📝</div>
+          <div id="statusIcon" class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold shrink-0">📝</div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="statusTitle" class="font-bold text-slate-800 text-sm sm:text-base">নতুন এন্ট্রি মোড</h3>
-              <span id="statusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Draft</span>
+              <span id="statusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">খসড়া</span>
             </div>
-            <p id="statusDesc" class="text-xs text-slate-500 mt-0.5">এন্ট্রি সাবমিট করার আগে আপনার রুম নাম্বার ও নাম সিলেক্ট করুন।</p>
+            <p id="statusDesc" class="text-xs text-slate-500 mt-1 leading-relaxed">এন্ট্রি সাবমিট করার আগে আপনার রুম নম্বর ও নাম নির্বাচন করুন।</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="downloadDailyPDF()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
-            <span>📄 Daily PDF</span>
+          <button onclick="downloadDailyPDF()" class="bg-indigo-50 hover:bg-indigo-100 text-brand-primary border border-indigo-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+            <span>📄 দৈনিক পিডিএফ</span>
           </button>
           <button id="approveBtn" onclick="approveCurrentEntry()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1">
-            <span>✅ Approve & Publish</span>
+            <span>✅ অনুমোদন ও প্রকাশ</span>
           </button>
           <button id="rejectBtn" onclick="rejectCurrentEntry()" class="hidden bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1">
-            <span>🚫 Reject (Archive)</span>
+            <span>🚫 বাতিল (আর্কাইভ)</span>
           </button>
-          <button id="restoreBtn" onclick="restoreCurrentEntry()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1">
-            <span>♻️ Restore Entry</span>
+          <button id="restoreBtn" onclick="restoreCurrentEntry()" class="hidden bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1">
+            <span>♻️ পুনরুদ্ধার করুন</span>
           </button>
-          <button id="permDeleteBtn" onclick="permanentlyDeleteEntry()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1" title="স্থায়ীভাবে ডিলিট করুন">
+          <button id="permDeleteBtn" onclick="permanentlyDeleteEntry()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow transition flex items-center gap-1" title="স্থায়ীভাবে মুছে ফেলুন">
             <span>🗑️</span>
           </button>
         </div>
       </div>
 
-      <!-- Action Controls for Entry -->
-      <div id="entryActionBar" class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200">
-        <div class="flex items-center gap-2">
-          <button onclick="openFloorWelcomeModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">
-            🏢 ফ্লোর পরিবর্তন
+      <div id="entryActionBar" class="flex flex-wrap items-center justify-between gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200/90 card-elevated">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openFloorWelcomeModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
+            🏢 তলা পরিবর্তন
           </button>
-          <button onclick="addSingleRoomCard()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs font-bold px-3 py-2 rounded-xl transition">
-            ＋ রুম যোগ করুন
+          <button onclick="addSingleRoomCard()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            ＋ নতুন রুম যোগ
           </button>
         </div>
-        <button id="submitSaveBtn" onclick="openDutySubmitModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
-          <span>💾 সেভ ও সাবমিট করুন</span>
+        <button id="submitSaveBtn" onclick="openDutySubmitModal()" class="w-full sm:w-auto justify-center bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">
+          <span>💾 সংরক্ষণ ও সাবমিট করুন</span>
         </button>
       </div>
 
-      <div id="staggerLoader" class="hidden bg-emerald-50 border border-emerald-200 text-brand-dark text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2">
+      <div id="staggerLoader" class="hidden bg-indigo-50 border border-indigo-200 text-brand-primary text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-2">
         <svg class="animate-spin h-4 w-4 text-brand-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-        <span id="staggerLoaderText">রুম ও মেম্বারদের তালিকা লোড হচ্ছে...</span>
+        <span id="staggerLoaderText">রুম ও সদস্যদের তালিকা লোড হচ্ছে...</span>
       </div>
 
-      <div id="roomsContainer" class="space-y-3"></div>
+      <div id="roomsContainer" class="space-y-3.5"></div>
 
-      <div id="emptyRoomsState" class="hidden bg-white rounded-2xl p-8 text-center border-2 border-dashed border-slate-300">
-        <div class="text-3xl mb-2">🍽️</div>
-        <h3 class="font-bold text-slate-800">এই তারিখে কোনো পাবলিশড মিল এন্ট্রি নেই</h3>
-        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">নতুন এন্ট্রি দিতে নিচের বাটনে ক্লিক করে এই তলার সবার নাম লোড করুন।</p>
-        <button onclick="loadFloorAllRoomsStaggered()" class="mt-4 bg-brand-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">⚡ সবার নাম লোড করুন</button>
+      <div id="emptyRoomsState" class="hidden bg-white rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
+        <div class="text-4xl mb-2">🍽️</div>
+        <h3 class="font-bold text-slate-800 text-base">এই তারিখে কোনো প্রকাশিত মিল এন্ট্রি নেই</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">নতুন এন্ট্রি দিতে নিচের বাটনে ক্লিক করে এই তলার সকল সদস্যের নাম লোড করুন।</p>
+        <button onclick="loadFloorAllRoomsStaggered()" class="mt-4 bg-brand-primary hover:bg-brand-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow transition">⚡ সবার নাম লোড করুন</button>
       </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: MONTHLY REPORT & ANALYTICS          -->
-    <!-- ========================================== -->
+    <!-- ট্যাব ২: মাসিক রিপোর্ট ও বিশ্লেষণ -->
     <main id="view-monthly" class="hidden max-w-5xl mx-auto px-4 mt-5 space-y-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif font-bold text-xl text-slate-800">মাসিক মিল সামারি রিপোর্ট</h2>
-          <p class="text-xs text-slate-500">ম্যানেজার কর্তৃক এপ্রুভ ও পাবলিশ করা মিলগুলো এখানে যুক্ত থাকে</p>
+          <h2 class="font-display font-extrabold text-xl text-slate-800">মাসিক মিল সারসংক্ষেপ রিপোর্ট</h2>
+          <p class="text-xs text-slate-500">ম্যানেজার কর্তৃক অনুমোদিত ও প্রকাশিত মিলসমূহ এখানে স্বয়ংক্রিয়ভাবে যুক্ত হয়</p>
         </div>
-        <div class="flex items-center gap-2">
-          <input type="month" id="reportMonth" onchange="loadMonthlyReport()" class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-200 outline-none">
-          <button onclick="downloadMonthlyPDF()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
-            <span>⬇ Monthly PDF</span>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+          <input type="month" id="reportMonth" onchange="loadMonthlyReport()" class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-slate-200 outline-none">
+          <button onclick="downloadMonthlyPDF()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-1.5">
+            <span>⬇ মাসিক পিডিএফ</span>
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-          <span class="text-xs text-slate-500 font-semibold">মোট পাবলিশড দিন</span>
-          <b id="mDaysCount" class="block text-2xl font-extrabold text-slate-800 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated">
+          <span class="text-xs text-slate-500 font-bold">মোট প্রকাশিত দিন</span>
+          <b id="mDaysCount" class="block text-2xl font-extrabold text-slate-800 mt-0.5">০</b>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-          <span class="text-xs text-slate-500 font-semibold">মোট সকাল</span>
-          <b id="mSokalCount" class="block text-2xl font-extrabold text-amber-600 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated">
+          <span class="text-xs text-slate-500 font-bold">মোট সকাল</span>
+          <b id="mSokalCount" class="block text-2xl font-extrabold text-amber-600 mt-0.5">০</b>
         </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-          <span class="text-xs text-slate-500 font-semibold">মোট দুপুর</span>
-          <b id="mDupurCount" class="block text-2xl font-extrabold text-cyan-600 mt-0.5">0</b>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 card-elevated">
+          <span class="text-xs text-slate-500 font-bold">মোট দুপুর</span>
+          <b id="mDupurCount" class="block text-2xl font-extrabold text-sky-600 mt-0.5">০</b>
         </div>
-        <div class="bg-brand-dark text-white p-3.5 rounded-2xl">
-          <span class="text-xs text-emerald-200 font-semibold">সর্বমোট মাসিক মিল</span>
-          <b id="mGrandTotal" class="block text-2xl font-extrabold text-brand-gold mt-0.5">0</b>
+        <div class="bg-gradient-to-br from-brand-dark to-brand-primary text-white p-4 rounded-2xl card-elevated">
+          <span class="text-xs text-indigo-200 font-bold">সর্বমোট মাসিক মিল</span>
+          <b id="mGrandTotal" class="block text-2xl font-extrabold text-brand-gold mt-0.5">০</b>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200/90 card-elevated overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-800 text-white">
-                <th class="p-3 font-bold">রুম</th>
-                <th class="p-3 font-bold">সদস্যের নাম</th>
-                <th class="p-3 text-center font-bold text-amber-300">সকাল</th>
-                <th class="p-3 text-center font-bold text-cyan-300">দুপুর</th>
-                <th class="p-3 text-center font-bold text-indigo-300">রাত</th>
-                <th class="p-3 text-center font-bold bg-slate-900 text-brand-gold">মোট মিল</th>
+              <tr class="bg-brand-dark text-white">
+                <th class="p-3.5 font-bold">রুম</th>
+                <th class="p-3.5 font-bold">সদস্যের নাম</th>
+                <th class="p-3.5 text-center font-bold text-amber-300">সকাল</th>
+                <th class="p-3.5 text-center font-bold text-sky-300">দুপুর</th>
+                <th class="p-3.5 text-center font-bold text-indigo-300">রাত</th>
+                <th class="p-3.5 text-center font-bold bg-brand-primary text-brand-gold">মোট মিল</th>
               </tr>
             </thead>
             <tbody id="monthlyTableBody" class="divide-y divide-slate-200">
-              <tr><td colspan="6" class="p-6 text-center text-slate-400">লোড হচ্ছে...</td></tr>
+              <tr><td colspan="6" class="p-6 text-center text-slate-400">তথ্য লোড হচ্ছে...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 3: DUTY TRACKER & CALENDAR             -->
-    <!-- ========================================== -->
+    <!-- ট্যাব ৩: ডিউটি ট্র্যাকার ও ক্যালেন্ডার -->
     <main id="view-duty" class="hidden max-w-5xl mx-auto px-4 mt-5 space-y-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif font-bold text-xl text-slate-800">মিল এন্ট্রি ডিউটি ক্যালেন্ডার ও লিডারবোর্ড</h2>
-          <p class="text-xs text-slate-500">কে কতদিন মিলের হিসাব লিখেছেন তার স্বচ্ছ তালিকা</p>
+          <h2 class="font-display font-extrabold text-xl text-slate-800">মিল এন্ট্রি ডিউটি ক্যালেন্ডার ও তালিকা</h2>
+          <p class="text-xs text-slate-500">কে কতদিন মিলের হিসাব লিখেছেন তার স্বচ্ছ ও নির্ভুল রেকর্ড</p>
         </div>
-        <input type="month" id="dutyMonth" onchange="loadDutyCalendar()" class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl border border-slate-200 outline-none">
+        <input type="month" id="dutyMonth" onchange="loadDutyCalendar()" class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border border-slate-200 outline-none">
       </div>
 
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated">
         <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-1.5">
-          <span>🏆 এই মাসে কে কতদিন এন্ট্রি দিয়েছেন:</span>
+          <span>🏆 এই মাসে কে কতদিন দায়িত্ব পালন করেছেন:</span>
         </h3>
         <div id="dutyLeaderboard" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-700 mb-3">📅 তারিখ অনুযায়ী এন্ট্রিকারকের নাম:</h3>
-        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-2">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated">
+        <h3 class="text-sm font-bold text-slate-700 mb-3">📅 তারিখ অনুযায়ী দায়িত্বপ্রাপ্ত সদস্যের নাম:</h3>
+        <div class="hidden sm:grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
           <div>রবি</div><div>সোম</div><div>মঙ্গল</div><div>বুধ</div><div>বৃহঃ</div><div>শুক্র</div><div>শনি</div>
         </div>
         <div id="calendarGrid" class="grid grid-cols-2 sm:grid-cols-7 gap-2"></div>
       </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 4: MEMBERS DIRECTORY (MANAGER ONLY ADD)-->
-    <!-- ========================================== -->
+    <!-- ট্যাব ৪: সদস্য তালিকা -->
     <main id="view-members" class="hidden max-w-5xl mx-auto px-4 mt-5 space-y-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-serif font-bold text-xl text-slate-800">মেম্বার ও রুম ডিরেক্টরি</h2>
-          <p class="text-xs text-slate-500">নিরাপত্তার স্বার্থে শুধুমাত্র অনুমোদিত ম্যানেজার মেম্বার যোগ বা রিমুভ করতে পারবেন</p>
+          <h2 class="font-display font-extrabold text-xl text-slate-800">সদস্য ও রুম ডিরেক্টরি</h2>
+          <p class="text-xs text-slate-500">নিরাপত্তার স্বার্থে শুধুমাত্র অনুমোদিত ম্যানেজার সদস্য যোগ বা অপসারণ করতে পারবেন</p>
         </div>
         <div id="addMemberBtnWrapper"></div>
       </div>
@@ -387,119 +392,124 @@
       <div id="membersDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- TAB 5: MANAGER APPROVAL & ACCOUNTS QUEUE   -->
-    <!-- ========================================== -->
+    <!-- ট্যাব ৫: ম্যানেজার নিয়ন্ত্রণ প্যানেল -->
     <main id="view-manager" class="hidden max-w-5xl mx-auto px-4 mt-5 space-y-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <h2 class="font-serif font-bold text-xl text-slate-800">ম্যানেজার কন্ট্রোল প্যানেল</h2>
-        <p class="text-xs text-slate-500 mt-0.5">পেন্ডিং মিল এন্ট্রি এপ্রুভাল, নতুন ম্যানেজার একাউন্ট রিকোয়েস্ট অনুমোদন এবং আর্কাইভ নিয়ন্ত্রণ করুন।</p>
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated">
+        <h2 class="font-display font-extrabold text-xl text-slate-800">ম্যানেজার নিয়ন্ত্রণ প্যানেল</h2>
+        <p class="text-xs text-slate-500 mt-0.5">অপেক্ষমাণ মিল এন্ট্রি অনুমোদন, নতুন ম্যানেজার আবেদন যাচাই এবং আর্কাইভ নিয়ন্ত্রণ করুন।</p>
       </div>
 
-      <!-- Pending Meal Entries Section -->
-      <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-3">
+      <div class="bg-white p-4 rounded-2xl border border-amber-200 card-elevated space-y-3">
         <h3 class="font-bold text-sm text-amber-800 flex items-center gap-2">
-          <span>⏳ মিল এন্ট্রি এপ্রুভাল কিউ (Pending Meal Submissions)</span>
+          <span>⏳ অনুমোদনের অপেক্ষায় থাকা মিল এন্ট্রি</span>
         </h3>
         <div id="managerPendingList" class="space-y-2.5"></div>
       </div>
 
-      <!-- New Manager Account Requests & Active Managers -->
-      <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-indigo-200 card-elevated space-y-4">
         <div>
-          <h3 class="font-bold text-sm text-brand-dark flex items-center gap-2">
-            <span>👤 নতুন ম্যানেজার রেজিস্ট্রেশন রিকোয়েস্ট (Pending Manager Accounts)</span>
+          <h3 class="font-bold text-sm text-brand-primary flex items-center gap-2">
+            <span>👤 নতুন ম্যানেজার নিবন্ধন আবেদন</span>
           </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">কেউ নতুন ম্যানেজার হিসেবে রেজিস্ট্রেশন করলে এখানে দেখাবে। আপনি Accept করলে তবেই সে লগইন করতে পারবে।</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">কেউ নতুন ম্যানেজার হিসেবে নিবন্ধন করলে এখানে দেখাবে। আপনি অনুমোদন করলেই কেবল তিনি লগইন করতে পারবেন।</p>
         </div>
         <div id="pendingManagersList" class="space-y-2.5"></div>
 
         <div class="pt-3 border-t border-slate-100">
-          <h4 class="font-bold text-xs text-slate-600 uppercase mb-2.5">সক্রিয় অনুমোদিত ম্যানেজারবৃন্দ (Active Managers)</h4>
+          <h4 class="font-bold text-xs text-slate-600 mb-2.5">সক্রিয় অনুমোদিত ম্যানেজারবৃন্দ</h4>
           <div id="approvedManagersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
       </div>
 
-      <!-- Rejected / Archived Meal Entries Section -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 card-elevated space-y-3">
         <h3 class="font-bold text-sm text-slate-700 flex items-center gap-2">
-          <span>🗂️ রিজেক্টেড / আর্কাইভড মিল এন্ট্রি (Restore বা Edit করুন)</span>
+          <span>🗂️ বাতিলকৃত / আর্কাইভ করা মিল এন্ট্রি (পুনরুদ্ধার বা সম্পাদনা করুন)</span>
         </h3>
         <div id="managerRejectedList" class="space-y-2.5"></div>
       </div>
     </main>
 
-    <!-- Footer -->
+    <!-- ফুটার -->
     <footer class="text-center mt-12 px-4 text-xs text-slate-400">
-      <div class="w-12 h-0.5 bg-brand-gold mx-auto mb-2"></div>
-      <p>Khalifar Nir-2 · Multi-Floor Enterprise Meal Management System</p>
-      <p class="font-semibold text-slate-500 mt-1">All Rights Reserved · By MOHARAJ</p>
+      <div class="w-14 h-0.5 bg-brand-gold mx-auto mb-2.5 rounded-full"></div>
+      <p class="font-semibold text-slate-600">খলিফার নীড়-২ · বহুতল স্মার্ট ছাত্রাবাস ও মিল ব্যবস্থাপনা সিস্টেম</p>
+      <p class="text-[11px] font-bold text-slate-500 mt-1 tracking-wide">সর্বস্বত্ব সংরক্ষিত · By MOHARAJ</p>
     </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- WHATSAPP INSTANT SHARE POPUP MODAL (AFTER SAVE & SUBMIT)              -->
-  <!-- ===================================================================== -->
+  <!-- মাল্টি-প্ল্যাটফর্ম তাৎক্ষণিক শেয়ার পপআপ মডাল -->
   <div id="whatsappShareModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-card">
-      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 p-6 text-white text-center relative border-b-4 border-emerald-400">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/25 border-2 border-emerald-300 flex items-center justify-center text-3xl mb-2.5 shadow-lg">
-          📲
+      <div class="glass-header p-6 text-white text-center relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-gold/20 border-2 border-brand-gold flex items-center justify-center text-3xl mb-2.5 shadow-lg">
+          🔗
         </div>
-        <span class="text-[10px] font-extrabold tracking-widest uppercase text-emerald-200">Submission Successful · Magic Link Ready</span>
-        <h3 class="font-serif font-bold text-xl sm:text-2xl mt-1">ম্যানেজারকে WhatsApp-এ পাঠান</h3>
-        <p class="text-xs text-emerald-100/90 mt-1">প্রতিবার সাবমিটে একটি ইউনিক ও র‍্যান্ডম অ্যাপ্রুভাল লিংক তৈরি হয়। ম্যানেজার এই লিংকে ঢুকেই সরাসরি এপ্রুভ করতে পারবেন।</p>
+        <span class="text-[11px] font-bold tracking-wider text-brand-gold">সাবমিশন সফল · অনুমোদন লিংক প্রস্তুত</span>
+        <h3 class="font-display font-extrabold text-xl sm:text-2xl mt-1">ম্যানেজারকে অনুমোদন লিংক পাঠান</h3>
+        <p class="text-xs text-indigo-100 mt-1 leading-relaxed">প্রতিবার সাবমিটে একটি স্বতন্ত্র ও নিরাপদ অনুমোদন লিংক তৈরি হয়। নিচের যেকোনো মাধ্যমে ম্যানেজারকে লিংকটি পাঠিয়ে দিন।</p>
       </div>
 
       <div class="p-5 space-y-4">
-        <!-- Manager WhatsApp Info Box -->
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base">📞</span>
-            <div>
-              <div class="text-[11px] font-bold text-emerald-800 uppercase">Manager WhatsApp</div>
-              <div class="text-sm font-extrabold text-slate-800">+880 1839-931860</div>
-            </div>
-          </div>
-          <span class="text-[10px] font-bold bg-emerald-200/80 text-emerald-900 px-2.5 py-1 rounded-full">Direct Link</span>
-        </div>
-
-        <!-- Generated Random Magic Link Box -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Generated Random Approval Link</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">স্বতন্ত্র অনুমোদন লিংক</label>
           <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 p-2 rounded-xl">
             <input type="text" id="generatedMagicLinkInput" readonly class="w-full bg-transparent text-xs font-mono text-slate-700 outline-none select-all">
             <button onclick="copyMagicLinkToClipboard()" class="bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
-              📋 Copy
+              📋 কপি
             </button>
           </div>
         </div>
 
-        <!-- Direct Send to WhatsApp CTA -->
-        <a id="directWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" onclick="closeWhatsappShareModal()" class="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2.5">
-          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
-          <span>সরাসরি WhatsApp-এ পাঠান</span>
-        </a>
+        <!-- শেয়ার প্ল্যাটফর্ম বাটনসমূহ (WhatsApp, Messenger, Telegram, Instagram) -->
+        <div class="space-y-2">
+          <span class="block text-[11px] font-bold text-slate-500">যেকোনো মাধ্যমে সরাসরি শেয়ার করুন:</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- WhatsApp (নম্বর ছাড়া, কন্টাক্ট সিলেক্ট করে শেয়ার হবে) -->
+            <a id="directWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+              <span>WhatsApp</span>
+            </a>
 
-        <button onclick="closeWhatsappShareModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">
-          বন্ধ করুন (Close)
+            <!-- Messenger -->
+            <button type="button" onclick="shareViaPlatform('messenger')" class="py-3 px-3 rounded-2xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57l-2.88 4.57c-.46.73-1.45.92-2.15.4l-2.32-1.74a.56.56 0 0 0-.68 0l-3.13 2.38c-.42.32-.97-.18-.69-.63l2.88-4.57c.46-.73 1.45-.92 2.15-.4l2.32 1.74c.2.15.48.15.68 0l3.13-2.38c.42-.32.97.18.69.63z"/></svg>
+              <span>Messenger</span>
+            </button>
+
+            <!-- Telegram -->
+            <a id="directTelegramBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl bg-[#26A5E4] hover:bg-[#1e93ce] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+              <span>Telegram</span>
+            </a>
+
+            <!-- Instagram -->
+            <button type="button" onclick="shareViaPlatform('instagram')" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              <span>Instagram</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="shareViaSystemSheet()" class="w-full py-2.5 px-4 rounded-xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📤 ফোনের অন্যান্য অ্যাপে শেয়ার করুন (Share Sheet)</span>
+          </button>
+        </div>
+
+        <button onclick="closeWhatsappShareModal()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">
+          বন্ধ করুন
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- FULL-SCREEN ANIMATED APPROVAL SUCCESS OVERLAY                         -->
-  <!-- ===================================================================== -->
-  <div id="fullscreenTickOverlay" class="fixed inset-0 z-[100] hidden items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white p-6 overflow-hidden">
+  <!-- পূর্ণ-স্ক্রিন অ্যানিমেটেড অনুমোদন সফল ওভারলে -->
+  <div id="fullscreenTickOverlay" class="fixed inset-0 z-[100] hidden items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white p-6 overflow-hidden">
     <div id="confettiContainer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
 
     <div class="relative z-10 text-center max-w-md w-full space-y-6">
-      <!-- Pulsing Rings + Animated Checkmark SVG -->
       <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
-        <div class="absolute inset-0 rounded-full bg-emerald-400/25 animate-ripple"></div>
+        <div class="absolute inset-0 rounded-full bg-brand-gold/25 animate-ripple"></div>
         <div class="absolute inset-2 rounded-full bg-emerald-400/20 animate-ripple" style="animation-delay: 0.45s;"></div>
-        <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 shadow-2xl shadow-emerald-500/50 flex items-center justify-center animate-check-circle border-4 border-white/40">
+        <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 shadow-2xl shadow-emerald-500/40 flex items-center justify-center animate-check-circle border-4 border-white/40">
           <svg class="w-16 h-16 text-white" viewBox="0 0 52 52" fill="none">
             <path class="animate-tick-path" d="M14 27L22 35L38 17" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -507,67 +517,73 @@
       </div>
 
       <div class="space-y-2 animate-card" style="animation-delay: 0.25s;">
-        <span class="inline-block bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">
-          Approved & Published
+        <span class="inline-block bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-xs font-bold px-3.5 py-1 rounded-full">
+          অনুমোদিত ও প্রকাশিত
         </span>
-        <h2 class="font-serif font-bold text-3xl sm:text-4xl text-white">অ্যাপ্রুভ সম্পন্ন হয়েছে!</h2>
-        <p id="tickOverlaySubtitle" class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
-          আজকের মিলের হিসাব সফলভাবে ভেরিফাই ও পাবলিশ করা হয়েছে। এখন সবাই লাইভ দেখতে পারবে।
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">অনুমোদন সম্পন্ন হয়েছে!</h2>
+        <p id="tickOverlaySubtitle" class="text-sm sm:text-base text-indigo-100 leading-relaxed">
+          আজকের মিলের হিসাব সফলভাবে যাচাই ও প্রকাশ করা হয়েছে। এখন সবাই লাইভ দেখতে পারবেন।
         </p>
       </div>
 
       <div class="pt-2 animate-card" style="animation-delay: 0.45s;">
-        <button onclick="dismissTickOverlay()" class="bg-white text-emerald-950 hover:bg-emerald-50 font-extrabold text-sm px-8 py-3.5 rounded-2xl shadow-xl transition">
-          সম্পন্ন (Done) ✓
+        <button onclick="dismissTickOverlay()" class="bg-brand-gold text-slate-950 hover:bg-amber-300 font-extrabold text-sm px-8 py-3.5 rounded-2xl shadow-xl transition">
+          সম্পন্ন ✓
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- WELCOME POP-UP: FLOOR SELECTION MODAL      -->
-  <!-- ========================================== -->
+  <!-- স্বাগতম পপআপ: তলা নির্বাচন মডাল -->
   <div id="floorWelcomeModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-white/20 animate-card">
       <div class="glass-header p-6 text-white text-center relative">
-        <div class="w-14 h-14 mx-auto rounded-2xl border-2 border-brand-gold bg-black/25 flex items-center justify-center font-serif font-bold text-2xl text-brand-gold mb-3 shadow-lg">
-          KN
+        <div class="w-14 h-14 mx-auto rounded-2xl border-2 border-brand-gold bg-indigo-950/70 flex items-center justify-center text-brand-gold mb-3 shadow-lg">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+            <rect x="8" y="9" width="2" height="2" rx="0.5"/>
+            <rect x="14" y="9" width="2" height="2" rx="0.5"/>
+            <rect x="8" y="13" width="2" height="2" rx="0.5"/>
+            <rect x="14" y="13" width="2" height="2" rx="0.5"/>
+          </svg>
         </div>
-        <span class="text-[10px] font-bold tracking-widest uppercase text-brand-gold">Khalifar Nir-2 · Daily Entry</span>
-        <h2 class="font-serif font-bold text-2xl sm:text-3xl mt-1">কোন তলার মিল এন্ট্রি দেবেন?</h2>
-        <p class="text-xs sm:text-sm text-emerald-100/90 mt-1.5">আপনার তলা সিলেক্ট করলে ওই তলার রুম ও সদস্যদের তালিকা লোড হবে</p>
+        <span class="text-xs font-bold tracking-wider text-brand-gold">খলিফার নীড়-২ · দৈনিক মিল হিসাব</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">কোন তলার মিল এন্ট্রি দেবেন?</h2>
+        <p class="text-xs sm:text-sm text-indigo-100 mt-1.5">আপনার তলা নির্বাচন করলে ওই তলার রুম ও সদস্যদের তালিকা লোড হবে</p>
       </div>
 
-      <div class="p-6 space-y-3 bg-slate-50">
-        <button onclick="chooseFloorFromPopup(1)" class="w-full p-4 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-brand-primary transition flex items-center justify-between group shadow-sm">
+      <div class="p-5 sm:p-6 space-y-3 bg-slate-50">
+        <button onclick="chooseFloorFromPopup(1)" class="w-full p-4 rounded-2xl bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-brand-primary transition flex items-center justify-between group shadow-sm">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 font-serif font-bold text-lg flex items-center justify-center group-hover:scale-105 transition">১ম</div>
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 font-display font-extrabold text-lg flex items-center justify-center group-hover:scale-105 transition">১ম</div>
             <div class="text-left">
-              <h4 class="font-bold text-slate-800 text-base">১ম তলা (1st Floor)</h4>
+              <h4 class="font-bold text-slate-800 text-base">১ম তলা</h4>
               <p class="text-xs text-slate-500">১ম তলার সকল রুম ও সদস্যদের তালিকা</p>
             </div>
           </div>
           <span class="text-brand-primary font-bold text-lg group-hover:translate-x-1 transition">→</span>
         </button>
 
-        <button onclick="chooseFloorFromPopup(2)" class="w-full p-4 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-brand-primary transition flex items-center justify-between group shadow-sm">
+        <button onclick="chooseFloorFromPopup(2)" class="w-full p-4 rounded-2xl bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-brand-primary transition flex items-center justify-between group shadow-sm">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-cyan-100 text-cyan-800 font-serif font-bold text-lg flex items-center justify-center group-hover:scale-105 transition">২য়</div>
+            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 font-display font-extrabold text-lg flex items-center justify-center group-hover:scale-105 transition">২য়</div>
             <div class="text-left">
-              <h4 class="font-bold text-slate-800 text-base">২য় তলা (2nd Floor)</h4>
+              <h4 class="font-bold text-slate-800 text-base">২য় তলা</h4>
               <p class="text-xs text-slate-500">২য় তলার সকল রুম ও সদস্যদের তালিকা</p>
             </div>
           </div>
           <span class="text-brand-primary font-bold text-lg group-hover:translate-x-1 transition">→</span>
         </button>
 
-        <button onclick="chooseFloorFromPopup(3)" class="w-full p-4 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-brand-gold hover:border-brand-primary transition flex items-center justify-between group shadow-md">
+        <button onclick="chooseFloorFromPopup(3)" class="w-full p-4 rounded-2xl bg-white hover:bg-indigo-50 border-2 border-brand-gold hover:border-brand-primary transition flex items-center justify-between group shadow-md">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-brand-dark text-brand-gold font-serif font-bold text-lg flex items-center justify-center group-hover:scale-105 transition">৩য়</div>
+            <div class="w-12 h-12 rounded-xl bg-brand-primary text-brand-gold font-display font-extrabold text-lg flex items-center justify-center group-hover:scale-105 transition">৩য়</div>
             <div class="text-left">
               <div class="flex items-center gap-2">
-                <h4 class="font-bold text-slate-800 text-base">৩য় তলা (3rd Floor)</h4>
-                <span class="text-[10px] font-bold bg-brand-gold/25 text-amber-900 px-2 py-0.5 rounded-full">Main</span>
+                <h4 class="font-bold text-slate-800 text-base">৩য় তলা</h4>
+                <span class="text-[10px] font-bold bg-brand-gold/25 text-amber-900 px-2 py-0.5 rounded-full">প্রধান</span>
               </div>
               <p class="text-xs text-slate-500">৩য় তলার সকল রুম (৩০১-৩১৫) লোড করুন</p>
             </div>
@@ -578,33 +594,31 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 1: DUTY SUBMIT (ROOM & NAME SELECT)  -->
-  <!-- ========================================== -->
-  <div id="dutyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <!-- মডাল ১: ডিউটি সাবমিট -->
+  <div id="dutyModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100">
       <div class="glass-header p-5 text-white">
-        <span class="text-[10px] font-bold tracking-widest uppercase text-brand-gold">Duty Verification</span>
-        <h3 class="font-serif font-bold text-xl mt-0.5">এন্ট্রিকারকের পরিচয় নিশ্চিত করুন</h3>
-        <p class="text-xs text-emerald-100 mt-1">আপনার রুম নাম্বার দিন, ডাবল রুম হলে আপনার নাম সিলেক্ট করুন।</p>
+        <span class="text-[11px] font-bold tracking-wider text-brand-gold">দায়িত্ব যাচাইকরণ</span>
+        <h3 class="font-display font-extrabold text-xl mt-0.5">এন্ট্রিকারকের পরিচয় নিশ্চিত করুন</h3>
+        <p class="text-xs text-indigo-100 mt-1">আপনার রুম নম্বর দিন, ডাবল রুম হলে আপনার নাম নির্বাচন করুন।</p>
       </div>
       <div class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">আপনার রুম নাম্বার (Room No)</label>
-          <input type="text" id="dutyRoomInput" oninput="onDutyRoomInput(this.value)" placeholder="রুম নাম্বার লিখুন" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-lg focus:border-brand-primary outline-none">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">আপনার রুম নম্বর</label>
+          <input type="text" id="dutyRoomInput" oninput="onDutyRoomInput(this.value)" placeholder="রুম নম্বর লিখুন (যেমন: ৩০১)" class="w-full px-4 py-3 rounded-xl border border-slate-300 font-bold text-lg focus:border-brand-primary outline-none">
         </div>
 
         <div id="dutyMemberSelection" class="hidden space-y-2">
-          <label class="block text-xs font-bold text-slate-600 uppercase">আপনার নাম সিলেক্ট করুন:</label>
+          <label class="block text-xs font-bold text-slate-600">আপনার নাম নির্বাচন করুন:</label>
           <div id="dutyNameButtons" class="grid grid-cols-1 gap-2"></div>
         </div>
 
         <div id="dutyManualNameBox" class="hidden">
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">নাম লিখুন (রুম লিস্টে না থাকলে)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">নাম লিখুন (রুম তালিকায় না থাকলে)</label>
           <input type="text" id="dutyManualName" placeholder="আপনার পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
         </div>
 
-        <div class="flex gap-2 pt-2">
+        <div class="flex gap-2.5 pt-2">
           <button onclick="closeDutyModal()" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-50">বাতিল</button>
           <button onclick="confirmAndSaveEntry()" class="flex-1 py-3 rounded-xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm shadow-md">সাবমিট করুন</button>
         </div>
@@ -612,45 +626,43 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 2: MANAGER LOGIN & APPROVAL REQUEST  -->
-  <!-- ========================================== -->
-  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <!-- মডাল ২: ম্যানেজার লগইন ও নিবন্ধন আবেদন -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="glass-header p-5 text-white flex justify-between items-start">
         <div>
-          <span class="text-[10px] font-bold tracking-widest uppercase text-brand-gold">Manager Access Control</span>
-          <h3 id="authModalTitle" class="font-serif font-bold text-xl mt-0.5">ম্যানেজার লগইন</h3>
+          <span class="text-[11px] font-bold tracking-wider text-brand-gold">ম্যানেজার প্রবেশাধিকার</span>
+          <h3 id="authModalTitle" class="font-display font-extrabold text-xl mt-0.5">ম্যানেজার লগইন</h3>
         </div>
         <button onclick="closeAuthModal()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
       </div>
       <div class="p-5 space-y-3.5">
         <div class="flex bg-slate-100 p-1 rounded-xl">
-          <button onclick="setAuthMode('login')" id="btnAuthLogin" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-dark">সাইন ইন (Login)</button>
-          <button onclick="setAuthMode('signup')" id="btnAuthSignup" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-500">নতুন ম্যানেজার রিকোয়েস্ট</button>
+          <button onclick="setAuthMode('login')" id="btnAuthLogin" class="flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-primary">প্রবেশ করুন (লগইন)</button>
+          <button onclick="setAuthMode('signup')" id="btnAuthSignup" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-500">নতুন ম্যানেজার আবেদন</button>
         </div>
 
         <div id="signupExtraFields" class="hidden space-y-3">
-          <div class="bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-[11px] text-blue-800 font-medium">
-            ℹ️ রেজিস্ট্রেশন করার পর আপনার একাউন্টটি বর্তমান ম্যানেজারদের কাছে <b>Pending</b> হিসেবে থাকবে। ম্যানেজার এপ্রুভ করলেই আপনি লগইন করতে পারবেন।
+          <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-xl text-xs text-brand-primary font-medium leading-relaxed">
+            ℹ️ নিবন্ধন করার পর আপনার একাউন্টটি বর্তমান ম্যানেজারদের কাছে <b>অপেক্ষমাণ</b> হিসেবে থাকবে। ম্যানেজার অনুমোদন করলেই আপনি লগইন করতে পারবেন।
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">পূর্ণ নাম (Full Name) *</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">পূর্ণ নাম *</label>
             <input type="text" id="authFullName" placeholder="আপনার পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">রুম নাম্বার (Room No)</label>
-            <input type="text" id="authRoomNo" placeholder="আপনার রুম নাম্বার" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+            <label class="block text-xs font-bold text-slate-600 mb-1">রুম নম্বর</label>
+            <input type="text" id="authRoomNo" placeholder="আপনার রুম নম্বর" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">ইউজারনেম (Username) *</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">ইউজারনেম (ইংরেজি অক্ষর ও সংখ্যা) *</label>
           <input type="text" id="authUsername" placeholder="আপনার ইউজারনেম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">পাসওয়ার্ড (Password) *</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">পাসওয়ার্ড *</label>
           <input type="password" id="authPassword" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
         </div>
 
@@ -661,44 +673,42 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODAL 3: ADD MEMBER (MANAGER ONLY)         -->
-  <!-- ========================================== -->
-  <div id="memberModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <!-- মডাল ৩: নতুন সদস্য যোগ -->
+  <div id="memberModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="glass-header p-5 text-white flex justify-between items-center">
-        <h3 class="font-serif font-bold text-lg">নতুন মেম্বার যোগ করুন</h3>
+        <h3 class="font-display font-extrabold text-lg">নতুন সদস্য যোগ করুন</h3>
         <button onclick="closeMemberModal()" class="text-white/80 text-2xl">&times;</button>
       </div>
       <div class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">ফ্লোর (তলা)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">তলা নির্বাচন</label>
           <select id="newMemberFloor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
-            <option value="1">১ম তলা (1st Floor)</option>
-            <option value="2">২য় তলা (2nd Floor)</option>
-            <option value="3" selected>৩য় তলা (3rd Floor)</option>
+            <option value="1">১ম তলা</option>
+            <option value="2">২য় তলা</option>
+            <option value="3" selected>৩য় তলা</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">রুম নাম্বার</label>
-          <input type="text" id="newMemberRoom" placeholder="রুম নাম্বার লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+          <label class="block text-xs font-bold text-slate-600 mb-1">রুম নম্বর</label>
+          <input type="text" id="newMemberRoom" placeholder="রুম নম্বর লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">সদস্যের নাম</label>
-          <input type="text" id="newMemberName" placeholder="সদস্যের নাম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+          <input type="text" id="newMemberName" placeholder="সদস্যের পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
         </div>
-        <button onclick="saveNewMember()" class="w-full py-3 rounded-xl bg-brand-primary text-white font-bold text-sm shadow">
-          মেম্বার সেভ করুন
+        <button onclick="saveNewMember()" class="w-full py-3 rounded-xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-sm shadow">
+          সদস্য সংরক্ষণ করুন
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+  <!-- কাস্টম নিশ্চিতকরণ মডাল -->
   <div id="confirmDialogModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center space-y-4">
       <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 mx-auto flex items-center justify-center text-2xl font-bold">⚠️</div>
-      <h4 class="font-serif font-bold text-lg text-slate-800">নিশ্চিত করুন</h4>
+      <h4 class="font-display font-extrabold text-lg text-slate-800">নিশ্চিত করুন</h4>
       <p id="confirmDialogMessage" class="text-xs sm:text-sm text-slate-600"></p>
       <div class="flex gap-2.5 pt-1">
         <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm hover:bg-slate-50">বাতিল</button>
@@ -707,20 +717,18 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-xl z-50 hidden transition-all"></div>
+  <!-- টোস্ট নোটিফিকেশন -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-brand-dark text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-xl z-50 hidden transition-all border border-white/10"></div>
 
 <script>
 // ==========================================
-// 1. SUPABASE CONFIGURATION & STATE
+// ১. সুপাবেজ কনফিগারেশন ও স্টেট
 // ==========================================
 const SUPABASE_URL = 'https://vulglibxxxfgexdwpbln.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SSHkKwZcQQvewnAgZ1TmSA_Dk3cP8-D';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   realtime: { params: { eventsPerSecond: 20 } }
 });
-
-const MANAGER_WHATSAPP_NUMBER = '8801839931860';
 
 let currentFloor = 3;
 let currentTab = 'daily';
@@ -744,6 +752,43 @@ const MANAGER_SESSION_KEY = 'kn2_manager_session_v1';
 const $ = id => document.getElementById(id);
 const gid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toBnNum(val) {
+  const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return String(val ?? '').replace(/\d/g, d => bnDigits[Number(d)]);
+}
+
+function toPdfNum(val) {
+  const n = Number(val || 0);
+  return toBnNum(n);
+}
+
+function getFloorOrdinalBn(floor) {
+  if (Number(floor) === 1) return '১ম তলা';
+  if (Number(floor) === 2) return '২য় তলা';
+  return '৩য় তলা';
+}
+
+function formatDateBn(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return toBnNum(dateStr);
+  const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  const day = toBnNum(Number(parts[2]));
+  const monthName = monthsBn[Number(parts[1]) - 1] || toBnNum(parts[1]);
+  const year = toBnNum(parts[0]);
+  return `${day} ${monthName} ${year}`;
+}
+
+function formatMonthBn(monthStr) {
+  if (!monthStr) return '';
+  const parts = monthStr.split('-');
+  if (parts.length !== 2) return toBnNum(monthStr);
+  const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  const monthName = monthsBn[Number(parts[1]) - 1] || toBnNum(parts[1]);
+  const year = toBnNum(parts[0]);
+  return `${monthName} ${year}`;
+}
 
 function generateRandomApprovalToken() {
   const bytes = new Uint8Array(12);
@@ -802,20 +847,19 @@ function getMonthDateRange(monthStr) {
 function showToast(msg, isError = false) {
   const t = $('toast');
   t.textContent = msg;
-  t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-xl z-50 transition-all ${isError ? 'bg-red-600' : 'bg-slate-900'}`;
+  t.className = `fixed bottom-6 left-1/2 -translate-x-1/2 text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-xl z-50 transition-all border border-white/10 ${isError ? 'bg-red-600' : 'bg-brand-dark'}`;
   t.classList.remove('hidden');
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => t.classList.add('hidden'), 3600);
 }
 
 // ==========================================
-// 2. INITIALIZATION, MAGIC LINK & REALTIME
+// ২. ইনিশিয়ালাইজেশন, ম্যাজিক লিংক ও রিয়েল-টাইম
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const approveToken = urlParams.get('approve_token');
 
-  // If opened via Manager's WhatsApp Magic Link, launch instant passwordless review mode
   if (approveToken) {
     $('mainAppShell').classList.add('hidden');
     $('magicReviewShell').classList.remove('hidden');
@@ -849,7 +893,6 @@ async function initializeStandardApp() {
     if (navigator.onLine) syncOfflineQueue(false);
   }, 15000);
 
-  // Restore saved custom manager session
   const savedMgr = localStorage.getItem(MANAGER_SESSION_KEY);
   if (savedMgr) {
     try {
@@ -890,9 +933,6 @@ function exitMagicReviewMode() {
   initializeStandardApp();
 }
 
-// ==========================================
-// 2B. PASSWORDLESS MANAGER MAGIC LINK REVIEW & ANIMATED APPROVAL
-// ==========================================
 async function renderMagicReviewPage(token) {
   const container = $('magicReviewContent');
 
@@ -908,9 +948,9 @@ async function renderMagicReviewPage(token) {
       container.innerHTML = `
         <div class="bg-white rounded-3xl p-8 text-center shadow-md border border-red-200 space-y-3">
           <div class="text-4xl">⚠️</div>
-          <h2 class="font-serif font-bold text-xl text-slate-800">লিংকটি খুঁজে পাওয়া যায়নি বা মেয়াদ শেষ</h2>
+          <h2 class="font-display font-extrabold text-xl text-slate-800">লিংকটি খুঁজে পাওয়া যায়নি বা মেয়াদ শেষ</h2>
           <p class="text-xs sm:text-sm text-slate-500">নতুন করে এন্ট্রি সাবমিট করা হলে নতুন লিংক তৈরি হবে।</p>
-          <button onclick="exitMagicReviewMode()" class="mt-2 bg-brand-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl">মূল পেজে ফিরে যান</button>
+          <button onclick="exitMagicReviewMode()" class="mt-2 bg-brand-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl">মূল পাতায় ফিরে যান</button>
         </div>
       `;
       return;
@@ -933,66 +973,64 @@ async function renderMagicReviewPage(token) {
     const isApproved = entry.status === 'approved';
     const isRejected = entry.status === 'rejected';
     const isLinkConsumed = entry.token_used === true || isApproved || isRejected;
+    const floorLabel = getFloorOrdinalBn(entry.floor);
 
     container.innerHTML = `
-      <!-- Summary Header Card -->
       <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
           <div>
             <div class="flex items-center gap-2">
-              <span class="bg-brand-dark text-brand-gold text-xs font-extrabold px-3 py-1 rounded-full">${entry.floor}য় তলা</span>
-              <span class="font-serif font-bold text-lg sm:text-xl text-slate-800">📅 ${esc(entry.entry_date)}</span>
+              <span class="bg-brand-primary text-brand-gold text-xs font-extrabold px-3 py-1 rounded-full">${floorLabel}</span>
+              <span class="font-display font-extrabold text-lg sm:text-xl text-slate-800">📅 ${esc(formatDateBn(entry.entry_date))}</span>
             </div>
             <p class="text-xs text-slate-500 mt-1.5">
-              এন্ট্রি দিয়েছেন: <b class="text-slate-800">${esc(entry.entered_by_name)}</b> (রুম ${esc(entry.entered_by_room)})
+              এন্ট্রি দিয়েছেন: <b class="text-slate-800">${esc(entry.entered_by_name)}</b> (রুম ${esc(toBnNum(entry.entered_by_room))})
             </p>
           </div>
 
           <div>
             ${isApproved
-              ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">✅ ইতিমধ্যে Approved</span>`
+              ? `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">✅ ইতিমধ্যে অনুমোদিত</span>`
               : isRejected
-                ? `<span class="inline-flex items-center gap-1 bg-red-100 text-red-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">🚫 Rejected</span>`
-                : `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">⏳ Pending Approval</span>`
+                ? `<span class="inline-flex items-center gap-1 bg-red-100 text-red-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">🚫 বাতিলকৃত</span>`
+                : `<span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-extrabold px-3.5 py-1.5 rounded-full">⏳ অনুমোদনের অপেক্ষায়</span>`
             }
           </div>
         </div>
 
-        <!-- Meal Counters -->
         <div class="grid grid-cols-4 gap-2.5 text-center">
           <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl">
             <span class="text-[11px] font-bold text-amber-800 block">সকাল</span>
-            <b class="text-xl sm:text-2xl font-extrabold text-amber-600">${totS}</b>
+            <b class="text-xl sm:text-2xl font-extrabold text-amber-600">${toBnNum(totS)}</b>
           </div>
-          <div class="bg-cyan-50 border border-cyan-200 p-3 rounded-2xl">
-            <span class="text-[11px] font-bold text-cyan-800 block">দুপুর</span>
-            <b class="text-xl sm:text-2xl font-extrabold text-cyan-600">${totD}</b>
+          <div class="bg-sky-50 border border-sky-200 p-3 rounded-2xl">
+            <span class="text-[11px] font-bold text-sky-800 block">দুপুর</span>
+            <b class="text-xl sm:text-2xl font-extrabold text-sky-600">${toBnNum(totD)}</b>
           </div>
           <div class="bg-indigo-50 border border-indigo-200 p-3 rounded-2xl">
             <span class="text-[11px] font-bold text-indigo-800 block">রাত</span>
-            <b class="text-xl sm:text-2xl font-extrabold text-indigo-600">${totR}</b>
+            <b class="text-xl sm:text-2xl font-extrabold text-indigo-600">${toBnNum(totR)}</b>
           </div>
           <div class="bg-brand-dark text-white p-3 rounded-2xl">
-            <span class="text-[11px] font-bold text-emerald-200 block">মোট মিল</span>
-            <b class="text-xl sm:text-2xl font-extrabold text-brand-gold">${totS + totD + totR}</b>
+            <span class="text-[11px] font-bold text-indigo-200 block">মোট মিল</span>
+            <b class="text-xl sm:text-2xl font-extrabold text-brand-gold">${toBnNum(totS + totD + totR)}</b>
           </div>
         </div>
       </div>
 
-      <!-- Full Detailed Meal Breakdown Table -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <h3 class="font-bold text-sm text-slate-800">📋 রুম ও সদস্য ভিত্তিক বিস্তারিত মিল তালিকা</h3>
-          <span class="text-xs font-semibold text-slate-500">${sortedItems.length} জন</span>
+          <span class="text-xs font-semibold text-slate-500">${toBnNum(sortedItems.length)} জন</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-800 text-white">
+              <tr class="bg-brand-dark text-white">
                 <th class="p-3 font-bold">রুম</th>
                 <th class="p-3 font-bold">সদস্যের নাম</th>
                 <th class="p-3 text-center font-bold text-amber-300">সকাল</th>
-                <th class="p-3 text-center font-bold text-cyan-300">দুপুর</th>
+                <th class="p-3 text-center font-bold text-sky-300">দুপুর</th>
                 <th class="p-3 text-center font-bold text-indigo-300">রাত</th>
                 <th class="p-3 text-center font-bold text-brand-gold">মোট</th>
               </tr>
@@ -1002,15 +1040,15 @@ async function renderMagicReviewPage(token) {
                 const sum = (it.sokal ? 1 : 0) + (it.dupur ? 1 : 0) + (it.raat ? 1 : 0);
                 return `
                   <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
-                    <td class="p-3 font-bold text-brand-dark">${esc(it.room_no)}</td>
+                    <td class="p-3 font-bold text-brand-primary">${esc(toBnNum(it.room_no))}</td>
                     <td class="p-3 font-semibold text-slate-800">
                       ${esc(it.member_name)}
-                      ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">Guest</span>' : ''}
+                      ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিথি</span>' : ''}
                     </td>
                     <td class="p-3 text-center font-bold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
-                    <td class="p-3 text-center font-bold ${it.dupur ? 'text-cyan-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
+                    <td class="p-3 text-center font-bold ${it.dupur ? 'text-sky-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
                     <td class="p-3 text-center font-bold ${it.raat ? 'text-indigo-600' : 'text-slate-300'}">${it.raat ? '✓' : '—'}</td>
-                    <td class="p-3 text-center font-extrabold text-brand-dark bg-emerald-50/40">${sum}</td>
+                    <td class="p-3 text-center font-extrabold text-brand-primary bg-indigo-50/40">${toBnNum(sum)}</td>
                   </tr>
                 `;
               }).join('')}
@@ -1019,38 +1057,37 @@ async function renderMagicReviewPage(token) {
         </div>
       </div>
 
-      <!-- One-Tap Manager Approve / Reject Action Card (Single-Use + Admin PIN Protected) -->
       ${isLinkConsumed ? `
         <div class="bg-white rounded-3xl p-6 border-2 ${isApproved ? 'border-emerald-300 bg-emerald-50/40' : 'border-red-300 bg-red-50/40'} shadow-md text-center space-y-2.5">
           <div class="w-12 h-12 mx-auto rounded-2xl ${isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'} flex items-center justify-center text-2xl font-bold">
             ${isApproved ? '🔒' : '🚫'}
           </div>
-          <h4 class="font-serif font-bold text-lg text-slate-800">
-            ${isApproved ? 'এই লিংকটি ইতিমধ্যে ব্যবহার করে Approve করা হয়েছে' : 'এই লিংকটি ইতিমধ্যে ব্যবহার করে Reject করা হয়েছে'}
+          <h4 class="font-display font-extrabold text-lg text-slate-800">
+            ${isApproved ? 'এই লিংকটি ইতিমধ্যে ব্যবহার করে অনুমোদন করা হয়েছে' : 'এই লিংকটি ইতিমধ্যে ব্যবহার করে বাতিল করা হয়েছে'}
           </h4>
           <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-            নিরাপত্তার স্বার্থে প্রতিটি অ্যাপ্রুভাল লিংক শুধুমাত্র একবারই ব্যবহার করা যায়। পুনরায় পরিবর্তন করতে হলে মূল অ্যাপের Manager Portal থেকে লগইন করুন।
+            নিরাপত্তার স্বার্থে প্রতিটি অনুমোদন লিংক শুধুমাত্র একবারই ব্যবহার করা যায়। পুনরায় পরিবর্তন করতে হলে মূল পাতার ম্যানেজার পোর্টাল থেকে লগইন করুন।
           </p>
         </div>
       ` : `
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-lg space-y-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-lg space-y-4">
           <div class="text-center">
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full mb-1">Single-Use PIN Verification</span>
-            <h4 class="font-bold text-slate-800 text-base sm:text-lg">সবকিছু ঠিক থাকলে Admin PIN দিয়ে এপ্রুভ করুন</h4>
+            <span class="inline-block text-[10px] font-extrabold tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full mb-1">একক ব্যবহার্য অ্যাডমিন পিন</span>
+            <h4 class="font-bold text-slate-800 text-base sm:text-lg">সবকিছু ঠিক থাকলে অ্যাডমিন পিন দিয়ে অনুমোদন করুন</h4>
             <p class="text-xs text-slate-500 mt-0.5">এই লিংকটি শুধুমাত্র একবারই কাজ করবে</p>
           </div>
 
           <div class="max-w-xs mx-auto">
-            <label class="block text-xs font-bold text-slate-600 uppercase text-center mb-1.5">🔑 Admin PIN দিন</label>
+            <label class="block text-xs font-bold text-slate-600 text-center mb-1.5">🔑 অ্যাডমিন পিন দিন</label>
             <input type="password" id="magicAdminPinInput" inputmode="numeric" placeholder="••••" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-brand-primary text-center font-extrabold text-xl tracking-[0.35em] outline-none bg-slate-50 focus:bg-white transition">
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3 pt-1">
             <button id="magicApproveBtn" onclick="executeMagicLinkAction('${esc(token)}', 'approve', '${esc(entry.entry_date)}', ${entry.floor})" class="flex-1 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-600/30 transition flex items-center justify-center gap-2">
-              <span>✅ Approve & Publish Now</span>
+              <span>✅ অনুমোদন ও প্রকাশ করুন</span>
             </button>
             <button id="magicRejectBtn" onclick="executeMagicLinkAction('${esc(token)}', 'reject', '${esc(entry.entry_date)}', ${entry.floor})" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 font-bold text-xs sm:text-sm transition">
-              🚫 Reject
+              🚫 বাতিল
             </button>
           </div>
         </div>
@@ -1060,7 +1097,7 @@ async function renderMagicReviewPage(token) {
     container.innerHTML = `
       <div class="bg-white rounded-3xl p-8 text-center shadow-md border border-red-200 space-y-3">
         <div class="text-4xl">❌</div>
-        <h2 class="font-bold text-lg text-slate-800">ডাটা লোড করতে সমস্যা হয়েছে</h2>
+        <h2 class="font-bold text-lg text-slate-800">তথ্য লোড করতে সমস্যা হয়েছে</h2>
         <p class="text-xs text-slate-500">${esc(err.message)}</p>
       </div>
     `;
@@ -1072,7 +1109,7 @@ async function executeMagicLinkAction(token, action, entryDate, floor) {
   const pinValue = pinInput ? pinInput.value.trim() : '';
 
   if (!pinValue) {
-    showToast('🔑 অনুগ্রহ করে আগে Admin PIN দিন!', true);
+    showToast('🔑 অনুগ্রহ করে আগে অ্যাডমিন পিন দিন!', true);
     if (pinInput) pinInput.focus();
     return;
   }
@@ -1081,7 +1118,7 @@ async function executeMagicLinkAction(token, action, entryDate, floor) {
   const rejectBtn = $('magicRejectBtn');
   if (approveBtn) {
     approveBtn.disabled = true;
-    approveBtn.innerHTML = '<span>⏳ PIN যাচাই হচ্ছে...</span>';
+    approveBtn.innerHTML = '<span>⏳ পিন যাচাই হচ্ছে...</span>';
   }
   if (rejectBtn) rejectBtn.disabled = true;
 
@@ -1095,14 +1132,14 @@ async function executeMagicLinkAction(token, action, entryDate, floor) {
     if (error) throw error;
 
     if (!data?.success) {
-      showToast('❌ ' + (data?.message || 'ভুল Admin PIN বা লিংকটি ইতিমধ্যে ব্যবহৃত হয়েছে'), true);
+      showToast('❌ ' + (data?.message || 'ভুল অ্যাডমিন পিন বা লিংকটি ইতিমধ্যে ব্যবহৃত হয়েছে'), true);
       if (data?.already_used) {
         await renderMagicReviewPage(token);
         return;
       }
       if (approveBtn) {
         approveBtn.disabled = false;
-        approveBtn.innerHTML = '<span>✅ Approve & Publish Now</span>';
+        approveBtn.innerHTML = '<span>✅ অনুমোদন ও প্রকাশ করুন</span>';
       }
       if (rejectBtn) rejectBtn.disabled = false;
       if (pinInput) {
@@ -1113,16 +1150,16 @@ async function executeMagicLinkAction(token, action, entryDate, floor) {
     }
 
     if (action === 'approve') {
-      triggerFullscreenTickAnimation(`${floor}য় তলার (${entryDate}) মিলের হিসাব সফলভাবে এপ্রুভ ও পাবলিশ করা হয়েছে!`);
+      triggerFullscreenTickAnimation(`${getFloorOrdinalBn(floor)}-এর (${formatDateBn(entryDate)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
     } else {
-      showToast('🚫 এন্ট্রিটি রিজেক্ট করা হয়েছে এবং লিংকটি লক হয়ে গেছে।');
+      showToast('🚫 এন্ট্রিটি বাতিল করা হয়েছে এবং লিংকটি লক হয়ে গেছে।');
     }
     await renderMagicReviewPage(token);
   } catch (err) {
     showToast('অপারেশন ব্যর্থ হয়েছে: ' + err.message, true);
     if (approveBtn) {
       approveBtn.disabled = false;
-      approveBtn.innerHTML = '<span>✅ Approve & Publish Now</span>';
+      approveBtn.innerHTML = '<span>✅ অনুমোদন ও প্রকাশ করুন</span>';
     }
     if (rejectBtn) rejectBtn.disabled = false;
   }
@@ -1133,9 +1170,8 @@ function triggerFullscreenTickAnimation(subtitleText) {
   const confetti = $('confettiContainer');
   if (subtitleText) $('tickOverlaySubtitle').textContent = subtitleText;
 
-  // Generate celebratory burst particles
   confetti.innerHTML = '';
-  const colors = ['#34d399', '#eab64d', '#6ee7b7', '#ffffff', '#fde047', '#2dd4bf'];
+  const colors = ['#34d399', '#fbbf24', '#818cf8', '#ffffff', '#fde047', '#2dd4bf'];
   for (let i = 0; i < 28; i++) {
     const angle = (Math.PI * 2 * i) / 28;
     const dist = 110 + Math.random() * 140;
@@ -1161,11 +1197,12 @@ function dismissTickOverlay() {
   overlay.classList.remove('flex');
 }
 
-// ==========================================
-// 2C. WHATSAPP SHARE POPUP AFTER SAVE & SUBMIT
-// ==========================================
+let latestShareText = '';
+let latestShareUrl = '';
+
 function openWhatsappShareModal(payload, approvalToken) {
   const magicUrl = buildMagicApprovalUrl(approvalToken);
+  latestShareUrl = magicUrl;
   $('generatedMagicLinkInput').value = magicUrl;
 
   let totS = 0, totD = 0, totR = 0;
@@ -1175,22 +1212,68 @@ function openWhatsappShareModal(payload, approvalToken) {
     if (it.raat) totR++;
   });
   const grandTotal = totS + totD + totR;
+  const floorLabel = getFloorOrdinalBn(payload.floor);
 
-  const waMessage = [
-    `*Khalifar Nir-2 | মিল এপ্রুভাল রিকোয়েস্ট*`,
-    `📅 তারিখ: *${payload.entry_date}*`,
-    `🏢 ফ্লোর: *${payload.floor}য় তলা*`,
-    `👤 এন্ট্রি দিয়েছেন: *${payload.entered_by_name}* (রুম ${payload.entered_by_room})`,
-    `🍽️ মিল সামারি: সকাল *${totS}*, দুপুর *${totD}*, রাত *${totR}* (মোট: *${grandTotal}*)`,
+  const shareMessage = [
+    `*খলিফার নীড়-২ ছাত্রাবাস | মিল অনুমোদনের অনুরোধ*`,
+    `📅 তারিখ: *${formatDateBn(payload.entry_date)}*`,
+    `🏢 তলা: *${floorLabel}*`,
+    `👤 এন্ট্রি দিয়েছেন: *${payload.entered_by_name}* (রুম ${toBnNum(payload.entered_by_room)})`,
+    `🍽️ মিল সারসংক্ষেপ: সকাল *${toBnNum(totS)}*, দুপুর *${toBnNum(totD)}*, রাত *${toBnNum(totR)}* (মোট: *${toBnNum(grandTotal)}*)`,
     ``,
-    `সবকিছু দেখে সরাসরি Approve করতে নিচের লিংকে ক্লিক করুন (পাসওয়ার্ড লাগবে না):`,
+    `বিস্তারিত দেখে সরাসরি অনুমোদন করতে নিচের লিংকে ক্লিক করুন:`,
     magicUrl
   ].join('\n');
 
-  const waUrl = `https://wa.me/${MANAGER_WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage)}`;
-  $('directWhatsappBtn').href = waUrl;
+  latestShareText = shareMessage;
+
+  // নম্বর ছাড়া WhatsApp শেয়ার (যেকোনো কন্টাক্ট বা গ্রুপে পাঠানো যাবে)
+  $('directWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`;
+
+  // Telegram শেয়ার
+  $('directTelegramBtn').href = `https://t.me/share/url?url=${encodeURIComponent(magicUrl)}&text=${encodeURIComponent(shareMessage.replace(magicUrl, '').trim())}`;
 
   $('whatsappShareModal').classList.replace('hidden', 'flex');
+}
+
+function copyTextHelper(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try {
+    document.execCommand('copy');
+  } catch (_e) {}
+  ta.remove();
+}
+
+function shareViaPlatform(platform) {
+  copyTextHelper(latestShareText || latestShareUrl);
+  if (platform === 'messenger') {
+    showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Messenger-এ পেস্ট করে পাঠান');
+    window.open('https://m.me/', '_blank', 'noopener,noreferrer');
+  } else if (platform === 'instagram') {
+    showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Instagram DM-এ পেস্ট করে পাঠান');
+    window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
+  }
+}
+
+async function shareViaSystemSheet() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'খলিফার নীড়-২ · মিল অনুমোদন লিংক',
+        text: latestShareText,
+        url: latestShareUrl
+      });
+      return;
+    } catch (_e) {}
+  }
+  copyTextHelper(latestShareText || latestShareUrl);
+  showToast('📋 সম্পূর্ণ মেসেজ ও লিংক কপি হয়েছে! যেকোনো অ্যাপে পেস্ট করুন');
 }
 
 function closeWhatsappShareModal() {
@@ -1203,15 +1286,12 @@ function copyMagicLinkToClipboard() {
   input.setSelectionRange(0, 99999);
   try {
     document.execCommand('copy');
-    showToast('📋 অ্যাপ্রুভাল লিংক কপি হয়েছে!');
+    showToast('📋 অনুমোদন লিংক কপি হয়েছে!');
   } catch (e) {
     showToast('লিংক কপি করতে সমস্যা হয়েছে', true);
   }
 }
 
-// ==========================================
-// 2D. REALTIME SUBSCRIPTION & POLLING FALLBACK
-// ==========================================
 function setupRealtimeSubscription() {
   if (realtimeChannel) {
     try {
@@ -1225,10 +1305,10 @@ function setupRealtimeSubscription() {
     pollFallbackTimer = null;
   }
 
-  const startPollingFallback = (reasonLabel = 'Auto-Sync') => {
+  const startPollingFallback = (reasonLabel = 'স্বয়ংক্রিয় সিঙ্ক') => {
     const badge = $('realtimeBadge');
     if (badge) {
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span> ${reasonLabel}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span> ${reasonLabel}`;
     }
 
     if (pollFallbackTimer) clearInterval(pollFallbackTimer);
@@ -1270,7 +1350,7 @@ function setupRealtimeSubscription() {
     window.location.hostname.includes('usercontent.goog');
 
   if (wsBlockedInSandbox) {
-    startPollingFallback('Auto-Sync');
+    startPollingFallback('স্বয়ংক্রিয় সিঙ্ক');
     return;
   }
 
@@ -1316,7 +1396,7 @@ function setupRealtimeSubscription() {
 
     const socketConn = realtimeChannel.socket?.conn;
     if (socketConn && typeof socketConn.on === 'function') {
-      socketConn.on('error', () => startPollingFallback('Auto-Sync'));
+      socketConn.on('error', () => startPollingFallback('স্বয়ংক্রিয় সিঙ্ক'));
     }
 
     const subResult = realtimeChannel.subscribe((status, err) => {
@@ -1327,18 +1407,18 @@ function setupRealtimeSubscription() {
           pollFallbackTimer = null;
         }
         if (badge) {
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live`;
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> সক্রিয়`;
         }
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED' || err) {
-        startPollingFallback('Auto-Sync');
+        startPollingFallback('স্বয়ংক্রিয় সিঙ্ক');
       }
     });
 
     if (subResult && typeof subResult.catch === 'function') {
-      subResult.catch(() => startPollingFallback('Auto-Sync'));
+      subResult.catch(() => startPollingFallback('স্বয়ংক্রিয় সিঙ্ক'));
     }
   } catch (_err) {
-    startPollingFallback('Auto-Sync');
+    startPollingFallback('স্বয়ংক্রিয় সিঙ্ক');
   }
 }
 
@@ -1363,14 +1443,14 @@ function checkOfflineQueueBadge() {
   const btn = $('syncBtn');
   if (queue.length > 0) {
     btn.classList.remove('hidden');
-    $('syncCount').textContent = queue.length;
+    $('syncCount').textContent = toBnNum(queue.length);
   } else {
     btn.classList.add('hidden');
   }
 }
 
 // ==========================================
-// 3. CUSTOM TABLE-BASED MANAGER AUTH & APPROVAL
+// ৩. ম্যানেজার লগইন ও নিবন্ধন ব্যবস্থাপনা
 // ==========================================
 function openAuthModal() {
   setAuthMode('login');
@@ -1381,17 +1461,17 @@ function closeAuthModal() { $('authModal').classList.replace('flex', 'hidden'); 
 function setAuthMode(mode) {
   authMode = mode;
   if (mode === 'login') {
-    $('btnAuthLogin').className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-dark';
+    $('btnAuthLogin').className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-primary';
     $('btnAuthSignup').className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-500';
     $('signupExtraFields').classList.add('hidden');
     $('authModalTitle').textContent = 'ম্যানেজার লগইন';
     $('authSubmitBtn').textContent = 'লগইন করুন';
   } else {
-    $('btnAuthSignup').className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-dark';
+    $('btnAuthSignup').className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-white shadow text-brand-primary';
     $('btnAuthLogin').className = 'flex-1 py-2 rounded-lg text-xs font-bold text-slate-500';
     $('signupExtraFields').classList.remove('hidden');
-    $('authModalTitle').textContent = 'নতুন ম্যানেজার রেজিস্ট্রেশন রিকোয়েস্ট';
-    $('authSubmitBtn').textContent = 'রেজিস্ট্রেশন রিকোয়েস্ট পাঠান';
+    $('authModalTitle').textContent = 'নতুন ম্যানেজার নিবন্ধন আবেদন';
+    $('authSubmitBtn').textContent = 'নিবন্ধন আবেদন পাঠান';
   }
 }
 
@@ -1429,7 +1509,7 @@ async function handleAuthSubmit() {
 
       if (error) throw error;
       if (!data?.success) {
-        showToast(data?.message || 'রেজিস্ট্রেশন সম্পন্ন করা যায়নি', true);
+        showToast(data?.message || 'নিবন্ধন সম্পন্ন করা যায়নি', true);
         return;
       }
 
@@ -1486,9 +1566,9 @@ function updateAuthUI() {
 
   if (currentManager) {
     area.innerHTML = `
-      <div class="flex items-center gap-2 bg-emerald-900/70 border border-emerald-400/30 px-3 py-1.5 rounded-xl">
+      <div class="flex items-center gap-2 bg-indigo-950/80 border border-brand-gold/40 px-3 py-1.5 rounded-xl">
         <span class="text-xs font-bold text-brand-gold">👑 ${esc(currentManager.full_name)}</span>
-        <button onclick="logoutManager()" class="text-[11px] bg-red-500/80 hover:bg-red-600 text-white px-2 py-0.5 rounded-lg font-bold">Logout</button>
+        <button onclick="logoutManager()" class="text-[11px] bg-red-500/85 hover:bg-red-600 text-white px-2 py-0.5 rounded-lg font-bold">লগআউট</button>
       </div>
     `;
     navContainer.classList.replace('grid-cols-4', 'grid-cols-5');
@@ -1496,8 +1576,8 @@ function updateAuthUI() {
     updatePendingBadgeCount();
   } else {
     area.innerHTML = `
-      <button onclick="openAuthModal()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl backdrop-blur-sm transition flex items-center gap-1.5">
-        <span>🔐 Manager Portal</span>
+      <button onclick="openAuthModal()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl backdrop-blur-sm transition flex items-center gap-1.5 shadow-sm">
+        <span>🔐 ম্যানেজার পোর্টাল</span>
       </button>
     `;
     navContainer.classList.replace('grid-cols-5', 'grid-cols-4');
@@ -1515,7 +1595,7 @@ async function updatePendingBadgeCount() {
   const totalPending = (mealCount || 0) + (mgrCount || 0);
   const badge = $('pendingNavBadge');
   if (totalPending > 0) {
-    badge.textContent = totalPending;
+    badge.textContent = toBnNum(totalPending);
     badge.classList.remove('hidden');
   } else {
     badge.classList.add('hidden');
@@ -1523,16 +1603,16 @@ async function updatePendingBadgeCount() {
 }
 
 // ==========================================
-// 4. FLOOR & TAB NAVIGATION
+// ৪. তলা ও ট্যাব নেভিগেশন
 // ==========================================
 function selectFloor(floor, reload = true) {
   currentFloor = floor;
   [1, 2, 3].forEach(f => {
     const btn = $(`fl-${f}`);
     if (f === floor) {
-      btn.className = 'floor-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-brand-gold text-slate-900 shadow transition';
+      btn.className = 'floor-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-brand-gold text-slate-950 shadow transition';
     } else {
-      btn.className = 'floor-btn flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white/80 hover:text-white transition';
+      btn.className = 'floor-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-indigo-100 hover:text-white transition';
     }
   });
   if (reload) {
@@ -1551,10 +1631,10 @@ function switchTab(tab) {
     const view = $(`view-${t}`);
     if (!btn || !view) return;
     if (t === tab) {
-      btn.className = 'nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-dark text-white shadow transition flex flex-col sm:flex-row items-center justify-center gap-1 relative';
+      btn.className = 'nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-primary text-white shadow transition flex flex-col sm:flex-row items-center justify-center gap-1.5 relative';
       view.classList.remove('hidden');
     } else {
-      btn.className = 'nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex flex-col sm:flex-row items-center justify-center gap-1 relative';
+      btn.className = 'nav-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex flex-col sm:flex-row items-center justify-center gap-1.5 relative';
       view.classList.add('hidden');
     }
   });
@@ -1571,7 +1651,7 @@ function onDateChange() {
 }
 
 // ==========================================
-// 5. MEMBERS DIRECTORY
+// ৫. সদস্য ডিরেক্টরি
 // ==========================================
 async function loadMembers() {
   try {
@@ -1583,13 +1663,13 @@ async function loadMembers() {
         return;
       }
     }
-  } catch (e) { console.warn('Using cached members'); }
+  } catch (e) { console.warn('ক্যাশ করা সদস্য তালিকা ব্যবহৃত হচ্ছে'); }
   allMembers = JSON.parse(localStorage.getItem(CACHE_MEMBERS_KEY) || '[]');
 }
 
 function openAddMemberModal() {
   if (!currentManager) {
-    showToast('🔒 শুধুমাত্র লগইন করা ম্যানেজার নতুন মেম্বার যোগ করতে পারবেন!', true);
+    showToast('🔒 শুধুমাত্র লগইন করা ম্যানেজার নতুন সদস্য যোগ করতে পারবেন!', true);
     openAuthModal();
     return;
   }
@@ -1606,39 +1686,39 @@ async function saveNewMember() {
   const room_no = $('newMemberRoom').value.trim();
   const name = $('newMemberName').value.trim();
 
-  if (!room_no || !name) { showToast('রুম নাম্বার এবং নাম দিন', true); return; }
+  if (!room_no || !name) { showToast('রুম নম্বর এবং সদস্যের নাম লিখুন', true); return; }
 
   const { data, error } = await sb.from('members').insert({ floor, room_no, name }).select().single();
-  if (error) { showToast('মেম্বার সেভ করতে সমস্যা হয়েছে: ' + error.message, true); return; }
+  if (error) { showToast('সদস্য সংরক্ষণে সমস্যা হয়েছে: ' + error.message, true); return; }
 
   allMembers.push(data);
   localStorage.setItem(CACHE_MEMBERS_KEY, JSON.stringify(allMembers));
   closeMemberModal();
   renderMembersDirectory();
-  showToast('✅ নতুন মেম্বার যুক্ত হয়েছে!');
+  showToast('✅ নতুন সদস্য যুক্ত হয়েছে!');
 }
 
 async function deleteMember(id) {
-  if (!currentManager) { showToast('মেম্বার ডিলিট করতে ম্যানেজার লগইন প্রয়োজন', true); return; }
+  if (!currentManager) { showToast('সদস্য অপসারণ করতে ম্যানেজার লগইন প্রয়োজন', true); return; }
   await sb.from('members').update({ is_active: false }).eq('id', id);
   allMembers = allMembers.filter(m => m.id !== id);
   localStorage.setItem(CACHE_MEMBERS_KEY, JSON.stringify(allMembers));
   renderMembersDirectory();
-  showToast('মেম্বার রিমুভ করা হয়েছে');
+  showToast('সদস্য তালিকা থেকে অপসারণ করা হয়েছে');
 }
 
 function renderMembersDirectory() {
   const btnWrapper = $('addMemberBtnWrapper');
   if (currentManager) {
     btnWrapper.innerHTML = `
-      <button onclick="openAddMemberModal()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition">
-        ＋ নতুন মেম্বার যোগ করুন
+      <button onclick="openAddMemberModal()" class="bg-brand-primary hover:bg-brand-dark text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow transition">
+        ＋ নতুন সদস্য যোগ করুন
       </button>
     `;
   } else {
     btnWrapper.innerHTML = `
       <button onclick="openAuthModal()" class="bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-        <span>🔒 মেম্বার এড করতে ম্যানেজার লগইন করুন</span>
+        <span>🔒 সদস্য যোগ করতে ম্যানেজার লগইন করুন</span>
       </button>
     `;
   }
@@ -1647,28 +1727,28 @@ function renderMembersDirectory() {
   const floorMembers = allMembers.filter(m => m.floor === currentFloor).sort((a, b) => a.room_no.localeCompare(b.room_no, undefined, { numeric: true }));
 
   if (!floorMembers.length) {
-    list.innerHTML = `<div class="col-span-full bg-white p-6 rounded-2xl text-center text-slate-400 text-sm">এই তলায় কোনো মেম্বার যুক্ত নেই।</div>`;
+    list.innerHTML = `<div class="col-span-full bg-white p-6 rounded-2xl text-center text-slate-400 text-sm">এই তলায় কোনো সদস্য যুক্ত নেই।</div>`;
     return;
   }
 
   list.innerHTML = floorMembers.map(m => `
     <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-brand-tint text-brand-dark font-serif font-bold flex items-center justify-center text-sm">
-          ${esc(m.room_no)}
+        <div class="w-11 h-11 rounded-xl bg-brand-tint text-brand-primary font-display font-extrabold flex items-center justify-center text-sm">
+          ${esc(toBnNum(m.room_no))}
         </div>
         <div>
           <h4 class="font-bold text-slate-800 text-sm">${esc(m.name)}</h4>
-          <span class="text-[11px] text-slate-400">${m.floor}য় তলা</span>
+          <span class="text-[11px] text-slate-400">${getFloorOrdinalBn(m.floor)}</span>
         </div>
       </div>
-      ${currentManager ? `<button onclick="deleteMember('${m.id}')" title="রিমুভ করুন" class="text-red-500 hover:bg-red-50 p-2 rounded-lg text-xs font-bold">✕</button>` : ''}
+      ${currentManager ? `<button onclick="deleteMember('${m.id}')" title="অপসারণ করুন" class="text-red-500 hover:bg-red-50 p-2 rounded-lg text-xs font-bold">✕</button>` : ''}
     </div>
   `).join('');
 }
 
 // ==========================================
-// 6. DAILY MEAL ENTRY & STAGGERED LOADING
+// ৬. দৈনিক মিল এন্ট্রি ও লোডিং
 // ==========================================
 async function loadDailyEntry(useStagger = true) {
   const date = $('selectedDate').value;
@@ -1705,7 +1785,24 @@ async function loadDailyEntry(useStagger = true) {
         if (itemErr) throw itemErr;
         groupItemsIntoRooms(items || []);
       } else {
-        prepareFloorMembersList();
+        const localPending = JSON.parse(localStorage.getItem(`kn2_pending_draft_${date}_${currentFloor}`) || 'null');
+        if (localPending && !currentManager) {
+          const { data: serverPending } = await sb.from('meal_entries')
+            .select('*')
+            .eq('entry_date', date)
+            .eq('floor', currentFloor)
+            .eq('status', 'pending')
+            .maybeSingle();
+          if (serverPending) {
+            currentEntryRecord = serverPending;
+            groupItemsIntoRooms(localPending.items || []);
+          } else {
+            localStorage.removeItem(`kn2_pending_draft_${date}_${currentFloor}`);
+            prepareFloorMembersList();
+          }
+        } else {
+          prepareFloorMembersList();
+        }
       }
     } catch (e) {
       prepareFloorMembersList();
@@ -1779,64 +1876,66 @@ function renderEntryStatus() {
   [approveBtn, rejectBtn, restoreBtn, permDeleteBtn].forEach(b => b.classList.add('hidden'));
   submitSaveBtn.classList.remove('hidden');
 
+  const floorLabel = getFloorOrdinalBn(currentFloor);
+
   if (!currentEntryRecord) {
-    icon.className = 'w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-lg font-bold shrink-0';
+    icon.className = 'w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '📝';
-    title.textContent = `${currentFloor}য় তলার নতুন মিল এন্ট্রি`;
+    title.textContent = `${floorLabel}-এর নতুন মিল এন্ট্রি`;
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-    badge.textContent = 'Draft';
-    desc.textContent = 'মিল সিলেক্ট করে "সেভ ও সাবমিট করুন" বাটনে চাপ দিন। ম্যানেজারকে পাঠানোর জন্য WhatsApp লিংক তৈরি হবে।';
+    badge.textContent = 'খসড়া';
+    desc.textContent = 'মিল নির্বাচন করে "সংরক্ষণ ও সাবমিট করুন" বাটনে চাপ দিন। ম্যানেজারকে পাঠানোর জন্য হোয়াটসঅ্যাপ লিংক তৈরি হবে।';
   } else if (currentEntryRecord.status === 'pending_offline') {
     card.classList.add('pending-glow', 'border-amber-400');
-    icon.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shrink-0';
+    icon.className = 'w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '📡';
-    title.textContent = 'অফলাইনে সেভ করা আছে (Sync Pending)';
+    title.textContent = 'অফলাইনে সংরক্ষিত আছে (সিঙ্ক অপেক্ষমাণ)';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-    badge.textContent = 'Offline Queue';
-    desc.textContent = `এন্ট্রি দিয়েছেন: ${currentEntryRecord.entered_by_name} (রুম ${currentEntryRecord.entered_by_room})। ইন্টারনেট পেলে সাথে সাথে Supabase-এ সিঙ্ক হয়ে যাবে।`;
+    badge.textContent = 'অফলাইন কিউ';
+    desc.textContent = `এন্ট্রি দিয়েছেন: ${currentEntryRecord.entered_by_name} (রুম ${toBnNum(currentEntryRecord.entered_by_room)})। ইন্টারনেট সংযোগ পেলে স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।`;
   } else if (currentEntryRecord.status === 'pending') {
     card.classList.add('pending-glow', 'border-amber-400');
-    icon.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shrink-0';
+    icon.className = 'w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '⏳';
-    title.textContent = 'ম্যানেজার এপ্রুভালের জন্য পেন্ডিং (Private)';
+    title.textContent = 'ম্যানেজার অনুমোদনের অপেক্ষায় (গোপন)';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-    badge.textContent = 'Pending Approval';
-    desc.textContent = `এন্ট্রি দিয়েছেন: ${currentEntryRecord.entered_by_name} (রুম ${currentEntryRecord.entered_by_room})। এপ্রুভ না হওয়া পর্যন্ত এটি পাবলিকলি দেখা যাবে না।`;
+    badge.textContent = 'অপেক্ষমাণ';
+    desc.textContent = `এন্ট্রি দিয়েছেন: ${currentEntryRecord.entered_by_name} (রুম ${toBnNum(currentEntryRecord.entered_by_room)})। অনুমোদন না হওয়া পর্যন্ত এটি প্রকাশিত হবে না।`;
 
     if (currentManager) {
       approveBtn.classList.remove('hidden');
       rejectBtn.classList.remove('hidden');
       permDeleteBtn.classList.remove('hidden');
-      submitSaveBtn.innerHTML = '<span>💾 এডিট সেভ করুন</span>';
+      submitSaveBtn.innerHTML = '<span>💾 সম্পাদনা সংরক্ষণ করুন</span>';
     }
   } else if (currentEntryRecord.status === 'approved') {
     card.classList.add('border-emerald-400');
-    icon.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold shrink-0';
+    icon.className = 'w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '✅';
-    title.textContent = 'পাবলিশড ও ভেরিফাইড (Public)';
+    title.textContent = 'প্রকাশিত ও যাচাইকৃত (সবার জন্য উন্মুক্ত)';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-    badge.textContent = 'Approved & Public';
-    desc.textContent = `এন্ট্রি: ${currentEntryRecord.entered_by_name} (রুম ${currentEntryRecord.entered_by_room}) · এপ্রুভড বাই: ${currentEntryRecord.approved_by || 'Manager'}`;
+    badge.textContent = 'অনুমোদিত';
+    desc.textContent = `এন্ট্রি: ${currentEntryRecord.entered_by_name} (রুম ${toBnNum(currentEntryRecord.entered_by_room)}) · অনুমোদনকারী: ${currentEntryRecord.approved_by || 'ম্যানেজার'}`;
 
     if (currentManager) {
       rejectBtn.classList.remove('hidden');
-      submitSaveBtn.innerHTML = '<span>💾 পরিবর্তন সেভ করুন</span>';
+      submitSaveBtn.innerHTML = '<span>💾 পরিবর্তন সংরক্ষণ করুন</span>';
     } else {
       submitSaveBtn.classList.add('hidden');
     }
   } else if (currentEntryRecord.status === 'rejected') {
     card.classList.add('border-red-400');
-    icon.className = 'w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-lg font-bold shrink-0';
+    icon.className = 'w-11 h-11 rounded-xl bg-red-100 text-red-700 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '🗂️';
-    title.textContent = 'রিজেক্টেড / আর্কাইভড (Hidden from Public)';
+    title.textContent = 'বাতিলকৃত / আর্কাইভ করা (প্রকাশিত নয়)';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
-    badge.textContent = 'Rejected (Archived)';
-    desc.textContent = `এন্ট্রি: ${currentEntryRecord.entered_by_name} (রুম ${currentEntryRecord.entered_by_room})। চাইলে Restore বা Edit করে আবার Approve করতে পারেন।`;
+    badge.textContent = 'আর্কাইভ';
+    desc.textContent = `এন্ট্রি: ${currentEntryRecord.entered_by_name} (রুম ${toBnNum(currentEntryRecord.entered_by_room)})। প্রয়োজনে পুনরুদ্ধার বা সম্পাদনা করে অনুমোদন করতে পারবেন।`;
 
     if (currentManager) {
       restoreBtn.classList.remove('hidden');
       permDeleteBtn.classList.remove('hidden');
-      submitSaveBtn.innerHTML = '<span>💾 এডিট সেভ করুন</span>';
+      submitSaveBtn.innerHTML = '<span>💾 সম্পাদনা সংরক্ষণ করুন</span>';
     }
   }
 }
@@ -1848,16 +1947,16 @@ function buildRoomCardHTML(room, animDelayMs = 0) {
   const animClass = animDelayMs > 0 ? 'animate-card' : '';
 
   return `
-    <div id="room-card-${room.id}" ${animStyle} class="${animClass} bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div id="room-card-${room.id}" ${animStyle} class="${animClass} bg-white rounded-2xl border border-slate-200/90 card-elevated overflow-hidden">
       <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold text-slate-400 uppercase">Room</span>
-          <input type="text" value="${esc(room.roomNo)}" onchange="onRoomNumberInput('${room.id}', this.value)" placeholder="000" class="w-20 font-serif font-bold text-xl text-brand-dark bg-transparent border-b-2 border-brand-primary focus:outline-none">
-          ${isDouble ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">DOUBLE</span>' : ''}
+          <span class="text-xs font-bold text-slate-500">রুম</span>
+          <input type="text" value="${esc(toBnNum(room.roomNo))}" onchange="onRoomNumberInput('${room.id}', this.value)" placeholder="০০০" class="w-20 font-display font-extrabold text-xl text-brand-primary bg-transparent border-b-2 border-brand-primary focus:outline-none">
+          ${isDouble ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">একাধিক সদস্য</span>' : ''}
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-brand-dark">${roomMealsCount} Meals</span>
-          <button onclick="removeRoomCard('${room.id}')" class="text-slate-400 hover:text-red-500 p-1 text-sm">🗑</button>
+          <span class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-brand-primary">${toBnNum(roomMealsCount)} মিল</span>
+          <button onclick="removeRoomCard('${room.id}')" title="রুম মুছে ফেলুন" class="text-slate-400 hover:text-red-500 p-1 text-sm">🗑</button>
         </div>
       </div>
 
@@ -1865,14 +1964,14 @@ function buildRoomCardHTML(room, animDelayMs = 0) {
         ${room.people.map(p => {
           const allOn = p.sokal && p.dupur && p.raat;
           return `
-            <div class="border border-slate-100 rounded-xl p-3 bg-slate-50/50">
+            <div class="border border-slate-100 rounded-xl p-3 bg-slate-50/60">
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
                   <div class="w-8 h-8 rounded-full bg-brand-primary text-white font-bold text-xs flex items-center justify-center shrink-0">
-                    ${esc((p.name || '?')[0])}
+                    ${esc((p.name || 'অ')[0])}
                   </div>
                   ${p.isGuest
-                    ? `<input type="text" value="${esc(p.name)}" oninput="updateGuestName('${room.id}', '${p.pid}', this.value)" placeholder="গেস্টের নাম লিখুন..." class="w-full text-sm font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1">`
+                    ? `<input type="text" value="${esc(p.name)}" oninput="updateGuestName('${room.id}', '${p.pid}', this.value)" placeholder="অতিথির নাম লিখুন..." class="w-full text-sm font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1">`
                     : `<span class="font-bold text-sm sm:text-base text-slate-800 truncate">${esc(p.name)}</span>`
                   }
                 </div>
@@ -1885,7 +1984,7 @@ function buildRoomCardHTML(room, animDelayMs = 0) {
                 <button onclick="toggleMeal('${room.id}', '${p.pid}', 'sokal')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 ${p.sokal ? 'bg-amber-500 border-amber-500 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600'}">
                   <span>সকাল</span><span>${p.sokal ? '✓' : ''}</span>
                 </button>
-                <button onclick="toggleMeal('${room.id}', '${p.pid}', 'dupur')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 ${p.dupur ? 'bg-cyan-600 border-cyan-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600'}">
+                <button onclick="toggleMeal('${room.id}', '${p.pid}', 'dupur')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 ${p.dupur ? 'bg-sky-600 border-sky-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600'}">
                   <span>দুপুর</span><span>${p.dupur ? '✓' : ''}</span>
                 </button>
                 <button onclick="toggleMeal('${room.id}', '${p.pid}', 'raat')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 ${p.raat ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600'}">
@@ -1897,7 +1996,7 @@ function buildRoomCardHTML(room, animDelayMs = 0) {
         }).join('')}
 
         <button onclick="addGuestToRoom('${room.id}')" class="text-xs font-bold text-slate-500 hover:text-brand-primary flex items-center gap-1 pt-1">
-          <span>＋ গেস্ট / অতিরিক্ত মিল যোগ করুন</span>
+          <span>＋ অতিথি / অতিরিক্ত মিল যোগ করুন</span>
         </button>
       </div>
     </div>
@@ -1928,7 +2027,7 @@ function renderDailyRooms(staggered = false) {
 
   container.innerHTML = '';
   loader.classList.remove('hidden');
-  $('staggerLoaderText').textContent = `${currentFloor}য় তলার সদস্যদের তালিকা লোড হচ্ছে...`;
+  $('staggerLoaderText').textContent = `${getFloorOrdinalBn(currentFloor)}-এর সদস্যদের তালিকা লোড হচ্ছে...`;
 
   let index = 0;
   staggerTimer = setInterval(() => {
@@ -1965,7 +2064,7 @@ function onRoomNumberInput(roomId, val) {
 
 function toggleMeal(roomId, pid, mealKey) {
   if (currentEntryRecord?.status === 'approved' && !currentManager) {
-    showToast('পাবলিশ হওয়ার পর শুধুমাত্র ম্যানেজার এডিট করতে পারবেন!', true);
+    showToast('প্রকাশিত হওয়ার পর শুধুমাত্র ম্যানেজার সম্পাদনা করতে পারবেন!', true);
     return;
   }
   const room = activeRooms.find(r => r.id === roomId);
@@ -1978,7 +2077,7 @@ function toggleMeal(roomId, pid, mealKey) {
 
 function togglePersonAllMeals(roomId, pid) {
   if (currentEntryRecord?.status === 'approved' && !currentManager) {
-    showToast('পাবলিশ হওয়ার পর শুধুমাত্র ম্যানেজার এডিট করতে পারবেন!', true);
+    showToast('প্রকাশিত হওয়ার পর শুধুমাত্র ম্যানেজার সম্পাদনা করতে পারবেন!', true);
     return;
   }
   const room = activeRooms.find(r => r.id === roomId);
@@ -2015,19 +2114,19 @@ function updateDailyStats() {
     if (p.dupur) d++;
     if (p.raat) r++;
   }));
-  $('statSokal').textContent = s;
-  $('statDupur').textContent = d;
-  $('statRaat').textContent = r;
-  $('statTotal').textContent = s + d + r;
+  $('statSokal').textContent = toBnNum(s);
+  $('statDupur').textContent = toBnNum(d);
+  $('statRaat').textContent = toBnNum(r);
+  $('statTotal').textContent = toBnNum(s + d + r);
 }
 
 // ==========================================
-// 7. DUTY, OFFLINE QUEUE & MANAGER APPROVAL
+// ৭. ডিউটি, অফলাইন কিউ ও ম্যানেজার অনুমোদন
 // ==========================================
 function openDutySubmitModal() {
-  if (!activeRooms.length) { showToast('আগে রুম ও মিল সিলেক্ট করুন', true); return; }
+  if (!activeRooms.length) { showToast('আগে রুম ও মিল নির্বাচন করুন', true); return; }
   if (currentEntryRecord?.status === 'approved' && !currentManager) {
-    showToast('এই তারিখের হিসাব ইতিমধ্যে পাবলিশ হয়ে গেছে!', true);
+    showToast('এই তারিখের হিসাব ইতিমধ্যে প্রকাশিত হয়ে গেছে!', true);
     return;
   }
 
@@ -2064,8 +2163,8 @@ function onDutyRoomInput(roomNo) {
     btnContainer.innerHTML = matches.map(m => {
       const isSelected = selectedDutyPerson.name === m.name;
       return `
-        <button type="button" onclick="selectDutyName('${esc(m.name)}')" class="p-3 rounded-xl border text-left font-bold text-sm flex items-center justify-between transition ${isSelected ? 'bg-brand-tint border-brand-primary text-brand-dark' : 'bg-slate-50 border-slate-200 text-slate-700'}">
-          <span>👤 ${esc(m.name)} <small class="text-slate-400 font-normal">(${m.floor}য় তলা)</small></span>
+        <button type="button" onclick="selectDutyName('${esc(m.name)}')" class="p-3 rounded-xl border text-left font-bold text-sm flex items-center justify-between transition ${isSelected ? 'bg-brand-tint border-brand-primary text-brand-primary' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+          <span>👤 ${esc(m.name)} <small class="text-slate-400 font-normal">(${getFloorOrdinalBn(m.floor)})</small></span>
           <span>${isSelected ? '✅' : '○'}</span>
         </button>
       `;
@@ -2088,11 +2187,14 @@ function getFlattenedItems(entryId = null) {
   activeRooms.forEach(r => {
     if (!r.roomNo) return;
     r.people.forEach(p => {
+      const hasAnyMeal = !!(p.sokal || p.dupur || p.raat);
+      if (p.isGuest && !hasAnyMeal && !p.name.trim()) return;
+
       const safeMemberId = (p.sid && validMemberIds.has(p.sid)) ? p.sid : null;
       const obj = {
         member_id: safeMemberId,
         room_no: r.roomNo,
-        member_name: p.name || 'Guest',
+        member_name: (p.name || '').trim() || 'অতিথি',
         sokal: !!p.sokal,
         dupur: !!p.dupur,
         raat: !!p.raat,
@@ -2111,8 +2213,17 @@ async function confirmAndSaveEntry() {
   const finalName = selectedDutyPerson.name || manualName;
 
   if (!roomNo || !finalName) {
-    showToast('আপনার রুম নাম্বার এবং নাম সিলেক্ট করুন', true);
+    showToast('আপনার রুম নম্বর এবং নাম নির্বাচন করুন', true);
     return;
+  }
+
+  for (const r of activeRooms) {
+    for (const p of r.people) {
+      if (p.isGuest && (p.sokal || p.dupur || p.raat) && !(p.name || '').trim()) {
+        showToast(`রুম ${toBnNum(r.roomNo)}-এর অতিথির নাম লিখুন!`, true);
+        return;
+      }
+    }
   }
 
   const entryDate = $('selectedDate').value;
@@ -2131,12 +2242,13 @@ async function confirmAndSaveEntry() {
   };
 
   closeDutyModal();
+  localStorage.setItem(`kn2_pending_draft_${entryDate}_${currentFloor}`, JSON.stringify(payload));
 
   if (!navigator.onLine) {
     saveToOfflineQueue(payload);
     currentEntryRecord = { status: 'pending_offline', entered_by_room: roomNo, entered_by_name: finalName };
     renderEntryStatus();
-    showToast('📡 অফলাইনে সেভ হয়েছে! নেটওয়ার্ক আসলে সাথে সাথে Supabase-এ চলে যাবে।');
+    showToast('📡 অফলাইনে সংরক্ষিত হয়েছে! ইন্টারনেট আসলে সাথে সাথে সার্ভারে চলে যাবে।');
     openWhatsappShareModal(payload, randomToken);
     return;
   }
@@ -2144,19 +2256,14 @@ async function confirmAndSaveEntry() {
   try {
     await pushEntryToSupabase(payload);
     await loadDailyEntry(false);
-    showToast('✅ সফলভাবে সেভ ও সাবমিট হয়েছে!');
+    showToast('✅ সফলভাবে সংরক্ষণ ও সাবমিট হয়েছে!');
     openWhatsappShareModal(payload, randomToken);
   } catch (err) {
     console.error('Supabase Save Error:', err);
     saveToOfflineQueue(payload);
     currentEntryRecord = { status: 'pending_offline', entered_by_room: roomNo, entered_by_name: finalName };
     renderEntryStatus();
-    const errMsg = err?.message || err?.details || '';
-    if (errMsg) {
-      showToast(`⚠️ সেভ ত্রুটি (${errMsg}) — লোকাল কিউতে রাখা হয়েছে`, true);
-    } else {
-      showToast('📡 নেটওয়ার্ক সমস্যায় ডাটা অফলাইন কিউতে সেভ হয়েছে—নেট এলে অটো সিঙ্ক হবে।');
-    }
+    showToast('📡 নেটওয়ার্ক সমস্যায় তথ্য অফলাইন কিউতে রাখা হয়েছে—ইন্টারনেট এলে স্বয়ংক্রিয় সিঙ্ক হবে।');
     openWhatsappShareModal(payload, randomToken);
   }
 }
@@ -2185,7 +2292,7 @@ async function syncOfflineQueue(showFeedback = false) {
   if (!queue.length) return;
 
   isSyncingQueue = true;
-  if (showFeedback) showToast('🔄 অফলাইন ডাটা Supabase-এ সিঙ্ক হচ্ছে...');
+  if (showFeedback) showToast('🔄 অফলাইন তথ্য সার্ভারে সিঙ্ক হচ্ছে...');
 
   const remaining = [];
   let syncedCount = 0;
@@ -2210,7 +2317,7 @@ async function syncOfflineQueue(showFeedback = false) {
       if (currentTab === 'manager') await loadManagerControlPanel();
     }
     if (remaining.length === 0) {
-      showToast('✅ সব অফলাইন এন্ট্রি সফলভাবে Supabase-এ সিঙ্ক হয়েছে!');
+      showToast('✅ সব অফলাইন এন্ট্রি সফলভাবে সার্ভারে সিঙ্ক হয়েছে!');
     }
   }
 }
@@ -2237,7 +2344,6 @@ async function pushEntryToSupabase(payload) {
       updated_at: new Date().toISOString()
     }).eq('id', entryId);
 
-    // Fallback if approval_token/token_used columns are not yet added in Supabase
     if (updErr && (updErr.message?.includes('approval_token') || updErr.message?.includes('token_used') || updErr.code === '42703' || updErr.code === 'PGRST204')) {
       const retry = await sb.from('meal_entries').update({
         entered_by_room: payload.entered_by_room,
@@ -2262,7 +2368,6 @@ async function pushEntryToSupabase(payload) {
       token_used: false
     }).select().single();
 
-    // Fallback if approval_token/token_used columns are not yet added in Supabase
     if (error && (error.message?.includes('approval_token') || error.message?.includes('token_used') || error.code === '42703' || error.code === 'PGRST204')) {
       const retry = await sb.from('meal_entries').insert({
         entry_date: payload.entry_date,
@@ -2292,7 +2397,7 @@ async function pushEntryToSupabase(payload) {
 
 async function approveCurrentEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
-  const approverName = currentManager.full_name || 'Manager';
+  const approverName = currentManager.full_name || 'ম্যানেজার';
 
   const flatItems = getFlattenedItems(currentEntryRecord.id);
   await sb.from('meal_items').delete().eq('entry_id', currentEntryRecord.id);
@@ -2304,15 +2409,15 @@ async function approveCurrentEntry() {
     approved_at: new Date().toISOString()
   }).eq('id', currentEntryRecord.id);
 
-  if (error) { showToast('এপ্রুভ করতে সমস্যা হয়েছে: ' + error.message, true); return; }
+  if (error) { showToast('অনুমোদন করতে সমস্যা হয়েছে: ' + error.message, true); return; }
 
-  triggerFullscreenTickAnimation(`${currentFloor}য় তলার মিলের হিসাব সফলভাবে এপ্রুভ ও পাবলিশ করা হয়েছে!`);
+  triggerFullscreenTickAnimation(`${getFloorOrdinalBn(currentFloor)}-এর মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
   await loadDailyEntry(false);
 }
 
 async function rejectCurrentEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
-  const rejectorName = currentManager.full_name || 'Manager';
+  const rejectorName = currentManager.full_name || 'ম্যানেজার';
 
   const { error } = await sb.from('meal_entries').update({
     status: 'rejected',
@@ -2320,9 +2425,9 @@ async function rejectCurrentEntry() {
     rejected_at: new Date().toISOString()
   }).eq('id', currentEntryRecord.id);
 
-  if (error) { showToast('রিজেক্ট করতে সমস্যা হয়েছে', true); return; }
+  if (error) { showToast('বাতিল করতে সমস্যা হয়েছে', true); return; }
 
-  showToast('🗂️ এন্ট্রিটি রিজেক্ট করে আর্কাইভে রাখা হয়েছে। চাইলে যেকোনো সময় Restore করতে পারবেন।');
+  showToast('🗂️ এন্ট্রিটি বাতিল করে আর্কাইভে রাখা হয়েছে। প্রয়োজনে পুনরুদ্ধার করতে পারবেন।');
   await loadDailyEntry(false);
 }
 
@@ -2333,25 +2438,25 @@ async function restoreCurrentEntry() {
     updated_at: new Date().toISOString()
   }).eq('id', currentEntryRecord.id);
 
-  if (error) { showToast('রিস্টোর করতে সমস্যা হয়েছে', true); return; }
-  showToast('♻️ এন্ট্রিটি সফলভাবে Restore হয়েছে! এখন এডিট বা Approve করতে পারবেন।');
+  if (error) { showToast('পুনরুদ্ধার করতে সমস্যা হয়েছে', true); return; }
+  showToast('♻️ এন্ট্রিটি সফলভাবে পুনরুদ্ধার হয়েছে! এখন সম্পাদনা বা অনুমোদন করতে পারবেন।');
   await loadDailyEntry(false);
 }
 
 async function permanentlyDeleteEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
-  const confirmed = await showConfirmDialog('আপনি কি নিশ্চিত যে এই এন্ট্রিটি স্থায়ীভাবে ডিলিট করতে চান? এটি আর ফিরিয়ে আনা যাবে না।');
+  const confirmed = await showConfirmDialog('আপনি কি নিশ্চিত যে এই এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।');
   if (!confirmed) return;
 
   const { error } = await sb.from('meal_entries').delete().eq('id', currentEntryRecord.id);
-  if (error) { showToast('ডিলিট করতে সমস্যা হয়েছে', true); return; }
+  if (error) { showToast('মুছে ফেলতে সমস্যা হয়েছে', true); return; }
 
-  showToast('🗑️ এন্ট্রিটি স্থায়ীভাবে ডিলিট করা হয়েছে।');
+  showToast('🗑️ এন্ট্রিটি স্থায়ীভাবে মুছে ফেলা হয়েছে।');
   await loadDailyEntry(false);
 }
 
 // ==========================================
-// 8. MANAGER CONTROL PANEL (MEALS & MANAGERS)
+// ৮. ম্যানেজার নিয়ন্ত্রণ প্যানেল
 // ==========================================
 async function loadManagerControlPanel() {
   if (!currentManager) return;
@@ -2360,9 +2465,9 @@ async function loadManagerControlPanel() {
   const pendingMgrContainer = $('pendingManagersList');
   const approvedMgrContainer = $('approvedManagersList');
 
-  pendingContainer.innerHTML = `<p class="text-xs text-slate-400">লোড হচ্ছে...</p>`;
-  rejectedContainer.innerHTML = `<p class="text-xs text-slate-400">লোড হচ্ছে...</p>`;
-  pendingMgrContainer.innerHTML = `<p class="text-xs text-slate-400">লোড হচ্ছে...</p>`;
+  pendingContainer.innerHTML = `<p class="text-xs text-slate-400">তথ্য লোড হচ্ছে...</p>`;
+  rejectedContainer.innerHTML = `<p class="text-xs text-slate-400">তথ্য লোড হচ্ছে...</p>`;
+  pendingMgrContainer.innerHTML = `<p class="text-xs text-slate-400">তথ্য লোড হচ্ছে...</p>`;
 
   const [{ data: allNonApproved }, { data: allMgrs }] = await Promise.all([
     sb.from('meal_entries').select('*').in('status', ['pending', 'rejected']).order('entry_date', { ascending: false }),
@@ -2373,21 +2478,21 @@ async function loadManagerControlPanel() {
   const rejectedList = (allNonApproved || []).filter(e => e.status === 'rejected');
 
   if (!pendingList.length) {
-    pendingContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">কোনো পেন্ডিং মিল এন্ট্রি নেই।</p>`;
+    pendingContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">কোনো অপেক্ষমাণ মিল এন্ট্রি নেই।</p>`;
   } else {
     pendingContainer.innerHTML = pendingList.map(e => `
       <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-sm text-slate-800">📅 ${e.entry_date}</span>
-            <span class="text-[11px] font-bold bg-brand-dark text-brand-gold px-2 py-0.5 rounded-full">${e.floor}য় তলা</span>
+            <span class="font-bold text-sm text-slate-800">📅 ${esc(formatDateBn(e.entry_date))}</span>
+            <span class="text-[11px] font-bold bg-brand-primary text-brand-gold px-2 py-0.5 rounded-full">${getFloorOrdinalBn(e.floor)}</span>
           </div>
-          <p class="text-xs text-slate-600 mt-1">এন্ট্রি দিয়েছেন: <b>${esc(e.entered_by_name)}</b> (রুম ${esc(e.entered_by_room)})</p>
+          <p class="text-xs text-slate-600 mt-1">এন্ট্রি দিয়েছেন: <b>${esc(e.entered_by_name)}</b> (রুম ${esc(toBnNum(e.entered_by_room))})</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openEntryFromManager('${e.entry_date}', ${e.floor})" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">👁️ দেখুন / Edit</button>
-          <button onclick="quickApproveById('${e.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">✅ Approve</button>
-          <button onclick="quickRejectById('${e.id}')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🚫 Reject</button>
+          <button onclick="openEntryFromManager('${e.entry_date}', ${e.floor})" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">👁️ দেখুন / সম্পাদনা</button>
+          <button onclick="quickApproveById('${e.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">✅ অনুমোদন</button>
+          <button onclick="quickRejectById('${e.id}')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🚫 বাতিল</button>
         </div>
       </div>
     `).join('');
@@ -2397,21 +2502,21 @@ async function loadManagerControlPanel() {
   const approvedMgrs = (allMgrs || []).filter(m => m.status === 'approved');
 
   if (!pendingMgrs.length) {
-    pendingMgrContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">নতুন কোনো ম্যানেজার রেজিস্ট্রেশন রিকোয়েস্ট পেন্ডিং নেই।</p>`;
+    pendingMgrContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">নতুন কোনো ম্যানেজার নিবন্ধন আবেদন অপেক্ষমাণ নেই।</p>`;
   } else {
     pendingMgrContainer.innerHTML = pendingMgrs.map(m => `
-      <div class="p-3.5 rounded-xl border border-emerald-300 bg-emerald-50/50 flex flex-wrap items-center justify-between gap-3">
+      <div class="p-3.5 rounded-xl border border-indigo-300 bg-indigo-50/50 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-sm text-slate-800">👤 ${esc(m.full_name)}</span>
             <span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">@${esc(m.username)}</span>
-            ${m.room_no ? `<span class="text-[11px] text-slate-500">রুম ${esc(m.room_no)}</span>` : ''}
+            ${m.room_no ? `<span class="text-[11px] text-slate-500">রুম ${esc(toBnNum(m.room_no))}</span>` : ''}
           </div>
-          <p class="text-[11px] text-slate-500 mt-1">ম্যানেজার এক্সেসের জন্য আবেদন করেছেন</p>
+          <p class="text-[11px] text-slate-500 mt-1">ম্যানেজার প্রবেশাধিকারের জন্য আবেদন করেছেন</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="handleManagerAccountAction('${m.id}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">✅ Accept Manager</button>
-          <button onclick="handleManagerAccountAction('${m.id}', 'reject')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg">✕ Reject</button>
+          <button onclick="handleManagerAccountAction('${m.id}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">✅ অনুমোদন দিন</button>
+          <button onclick="handleManagerAccountAction('${m.id}', 'reject')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-lg">✕ বাতিল</button>
         </div>
       </div>
     `).join('');
@@ -2421,29 +2526,29 @@ async function loadManagerControlPanel() {
     <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
       <div>
         <div class="font-bold text-xs sm:text-sm text-slate-800">👑 ${esc(m.full_name)} <span class="text-slate-400 font-normal">(@${esc(m.username)})</span></div>
-        <div class="text-[10px] text-slate-500 mt-0.5">${m.room_no ? `রুম ${esc(m.room_no)} · ` : ''}Approved by ${esc(m.approved_by || 'System')}</div>
+        <div class="text-[10px] text-slate-500 mt-0.5">${m.room_no ? `রুম ${esc(toBnNum(m.room_no))} · ` : ''}অনুমোদিত: ${esc(m.approved_by || 'সিস্টেম')}</div>
       </div>
-      ${m.id !== currentManager.id ? `<button onclick="handleManagerAccountAction('${m.id}', 'delete')" class="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold" title="রিমুভ করুন">Remove</button>` : '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">You</span>'}
+      ${m.id !== currentManager.id ? `<button onclick="handleManagerAccountAction('${m.id}', 'delete')" class="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold" title="অপসারণ করুন">অপসারণ</button>` : '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">আপনি</span>'}
     </div>
   `).join('');
 
   if (!rejectedList.length) {
-    rejectedContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">আর্কাইভে কোনো রিজেক্টেড এন্ট্রি নেই।</p>`;
+    rejectedContainer.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 p-3 rounded-xl">আর্কাইভে কোনো বাতিলকৃত এন্ট্রি নেই।</p>`;
   } else {
     rejectedContainer.innerHTML = rejectedList.map(e => `
       <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-sm text-slate-700">📅 ${e.entry_date}</span>
-            <span class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${e.floor}য় তলা</span>
-            <span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">Archived</span>
+            <span class="font-bold text-sm text-slate-700">📅 ${esc(formatDateBn(e.entry_date))}</span>
+            <span class="text-[11px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${getFloorOrdinalBn(e.floor)}</span>
+            <span class="text-[10px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full">আর্কাইভ</span>
           </div>
-          <p class="text-xs text-slate-500 mt-1">এন্ট্রি: ${esc(e.entered_by_name)} (রুম ${esc(e.entered_by_room)})</p>
+          <p class="text-xs text-slate-500 mt-1">এন্ট্রি: ${esc(e.entered_by_name)} (রুম ${esc(toBnNum(e.entered_by_room))})</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openEntryFromManager('${e.entry_date}', ${e.floor})" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">✏️ Edit</button>
-          <button onclick="quickRestoreById('${e.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">♻️ Restore</button>
-          <button onclick="quickDeleteById('${e.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg" title="স্থায়ীভাবে ডিলিট">🗑️</button>
+          <button onclick="openEntryFromManager('${e.entry_date}', ${e.floor})" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">✏️ সম্পাদনা</button>
+          <button onclick="quickRestoreById('${e.id}')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">♻️ পুনরুদ্ধার</button>
+          <button onclick="quickDeleteById('${e.id}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg" title="স্থায়ীভাবে মুছে ফেলুন">🗑️</button>
         </div>
       </div>
     `).join('');
@@ -2454,7 +2559,7 @@ async function loadManagerControlPanel() {
 async function handleManagerAccountAction(targetId, action) {
   if (!currentManager) return;
   if (action === 'delete') {
-    const confirmed = await showConfirmDialog('আপনি কি এই ম্যানেজার একাউন্টটি রিমুভ করতে চান?');
+    const confirmed = await showConfirmDialog('আপনি কি এই ম্যানেজার একাউন্টটি অপসারণ করতে চান?');
     if (!confirmed) return;
   }
 
@@ -2481,35 +2586,35 @@ async function openEntryFromManager(dateStr, floor) {
 }
 
 async function quickApproveById(id) {
-  const approverName = currentManager?.full_name || 'Manager';
+  const approverName = currentManager?.full_name || 'ম্যানেজার';
   await sb.from('meal_entries').update({ status: 'approved', approved_by: approverName, approved_at: new Date().toISOString() }).eq('id', id);
-  triggerFullscreenTickAnimation('মিল এন্ট্রিটি সফলভাবে এপ্রুভ ও পাবলিশ করা হয়েছে!');
+  triggerFullscreenTickAnimation('মিল এন্ট্রিটি সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!');
   loadManagerControlPanel();
 }
 
 async function quickRejectById(id) {
-  const rejectorName = currentManager?.full_name || 'Manager';
+  const rejectorName = currentManager?.full_name || 'ম্যানেজার';
   await sb.from('meal_entries').update({ status: 'rejected', rejected_by: rejectorName, rejected_at: new Date().toISOString() }).eq('id', id);
-  showToast('🗂️ রিজেক্ট করে আর্কাইভে রাখা হয়েছে');
+  showToast('🗂️ বাতিল করে আর্কাইভে রাখা হয়েছে');
   loadManagerControlPanel();
 }
 
 async function quickRestoreById(id) {
   await sb.from('meal_entries').update({ status: 'pending', updated_at: new Date().toISOString() }).eq('id', id);
-  showToast('♻️ এন্ট্রিটি Restore করা হয়েছে!');
+  showToast('♻️ এন্ট্রিটি পুনরুদ্ধার করা হয়েছে!');
   loadManagerControlPanel();
 }
 
 async function quickDeleteById(id) {
-  const confirmed = await showConfirmDialog('স্থায়ীভাবে ডিলিট করতে চান?');
+  const confirmed = await showConfirmDialog('স্থায়ীভাবে মুছে ফেলতে চান?');
   if (!confirmed) return;
   await sb.from('meal_entries').delete().eq('id', id);
-  showToast('🗑️ স্থায়ীভাবে ডিলিট করা হয়েছে');
+  showToast('🗑️ স্থায়ীভাবে মুছে ফেলা হয়েছে');
   loadManagerControlPanel();
 }
 
 // ==========================================
-// 9. MONTHLY REPORT & ANALYTICS
+// ৯. মাসিক রিপোর্ট ও বিশ্লেষণ
 // ==========================================
 let monthlyReportData = [];
 
@@ -2519,7 +2624,7 @@ async function loadMonthlyReport() {
 
   const { startDate, endDate } = getMonthDateRange(monthStr);
   const tbody = $('monthlyTableBody');
-  tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">ডাটা লোড হচ্ছে...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">তথ্য লোড হচ্ছে...</td></tr>`;
 
   const { data: entries } = await sb.from('meal_entries')
     .select('id, entry_date')
@@ -2529,12 +2634,12 @@ async function loadMonthlyReport() {
     .lte('entry_date', endDate);
 
   if (!entries || !entries.length) {
-    $('mDaysCount').textContent = '0';
-    $('mSokalCount').textContent = '0';
-    $('mDupurCount').textContent = '0';
-    $('mGrandTotal').textContent = '0';
+    $('mDaysCount').textContent = '০';
+    $('mSokalCount').textContent = '০';
+    $('mDupurCount').textContent = '০';
+    $('mGrandTotal').textContent = '০';
     monthlyReportData = [];
-    tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">এই মাসে এখনো কোনো এপ্রুভড মিল ডাটা নেই।</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">এই মাসে এখনো কোনো অনুমোদিত মিল তথ্য নেই।</td></tr>`;
     return;
   }
 
@@ -2543,14 +2648,14 @@ async function loadMonthlyReport() {
 
   const memberMap = new Map();
   allMembers.filter(m => m.floor === currentFloor).forEach(m => {
-    memberMap.set(`${m.room_no}_${m.name}`, { room: m.room_no, name: m.name, sokal: 0, dupur: 0, raat: 0 });
+    memberMap.set(`${m.room_no}_${m.name}`, { room: m.room_no, name: m.name, sokal: 0, dupur: 0, raat: 0, isMember: true });
   });
 
   let totS = 0, totD = 0, totR = 0;
   (items || []).forEach(it => {
     const key = `${it.room_no}_${it.member_name}`;
     if (!memberMap.has(key)) {
-      memberMap.set(key, { room: it.room_no, name: it.member_name, sokal: 0, dupur: 0, raat: 0 });
+      memberMap.set(key, { room: it.room_no, name: it.member_name, sokal: 0, dupur: 0, raat: 0, isMember: false });
     }
     const rec = memberMap.get(key);
     if (it.sokal) { rec.sokal++; totS++; }
@@ -2558,30 +2663,32 @@ async function loadMonthlyReport() {
     if (it.raat) { rec.raat++; totR++; }
   });
 
-  monthlyReportData = Array.from(memberMap.values()).sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
+  monthlyReportData = Array.from(memberMap.values())
+    .filter(r => r.isMember || (r.sokal + r.dupur + r.raat) > 0)
+    .sort((a, b) => a.room.localeCompare(b.room, undefined, { numeric: true }));
 
-  $('mDaysCount').textContent = entries.length;
-  $('mSokalCount').textContent = totS;
-  $('mDupurCount').textContent = totD;
-  $('mGrandTotal').textContent = totS + totD + totR;
+  $('mDaysCount').textContent = toBnNum(entries.length);
+  $('mSokalCount').textContent = toBnNum(totS);
+  $('mDupurCount').textContent = toBnNum(totD);
+  $('mGrandTotal').textContent = toBnNum(totS + totD + totR);
 
   tbody.innerHTML = monthlyReportData.map((r, idx) => {
     const sum = r.sokal + r.dupur + r.raat;
     return `
-      <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-emerald-50/50">
-        <td class="p-3 font-bold text-brand-dark">${esc(r.room)}</td>
+      <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-indigo-50/50">
+        <td class="p-3 font-bold text-brand-primary">${esc(toBnNum(r.room))}</td>
         <td class="p-3 font-semibold text-slate-800">${esc(r.name)}</td>
-        <td class="p-3 text-center font-bold text-slate-600">${r.sokal}</td>
-        <td class="p-3 text-center font-bold text-slate-600">${r.dupur}</td>
-        <td class="p-3 text-center font-bold text-slate-600">${r.raat}</td>
-        <td class="p-3 text-center font-extrabold text-brand-primary bg-emerald-50/40">${sum}</td>
+        <td class="p-3 text-center font-bold text-slate-600">${toBnNum(r.sokal)}</td>
+        <td class="p-3 text-center font-bold text-slate-600">${toBnNum(r.dupur)}</td>
+        <td class="p-3 text-center font-bold text-slate-600">${toBnNum(r.raat)}</td>
+        <td class="p-3 text-center font-extrabold text-brand-primary bg-indigo-50/40">${toBnNum(sum)}</td>
       </tr>
     `;
   }).join('');
 }
 
 // ==========================================
-// 10. DUTY TRACKER & VISUAL CALENDAR
+// ১০. ডিউটি ট্র্যাকার ও ক্যালেন্ডার
 // ==========================================
 async function loadDutyCalendar() {
   const monthStr = $('dutyMonth').value;
@@ -2607,14 +2714,14 @@ async function loadDutyCalendar() {
   (entries || []).forEach(e => {
     if (e.status === 'rejected') return;
     entryByDate.set(e.entry_date, e);
-    const personKey = `${e.entered_by_name} (রুম ${e.entered_by_room})`;
+    const personKey = `${e.entered_by_name} (রুম ${toBnNum(e.entered_by_room)})`;
     dutyCounts.set(personKey, (dutyCounts.get(personKey) || 0) + 1);
   });
 
   const lb = $('dutyLeaderboard');
   const sortedDuties = Array.from(dutyCounts.entries()).sort((a, b) => b[1] - a[1]);
   if (!sortedDuties.length) {
-    lb.innerHTML = `<p class="text-xs text-slate-400 col-span-full">এই মাসে এখনো কোনো পাবলিশড এন্ট্রি রেকর্ড নেই।</p>`;
+    lb.innerHTML = `<p class="text-xs text-slate-400 col-span-full">এই মাসে এখনো কোনো প্রকাশিত এন্ট্রি রেকর্ড নেই।</p>`;
   } else {
     lb.innerHTML = sortedDuties.map(([person, count], i) => `
       <div class="flex items-center justify-between p-3 rounded-xl border ${i === 0 ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
@@ -2622,7 +2729,7 @@ async function loadDutyCalendar() {
           <span class="text-base">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '👤'}</span>
           <span class="font-bold text-xs sm:text-sm text-slate-800 truncate">${esc(person)}</span>
         </div>
-        <span class="bg-brand-dark text-brand-gold text-xs font-extrabold px-2.5 py-1 rounded-full shrink-0">${count} দিন</span>
+        <span class="bg-brand-primary text-brand-gold text-xs font-extrabold px-2.5 py-1 rounded-full shrink-0">${toBnNum(count)} দিন</span>
       </div>
     `).join('');
   }
@@ -2644,18 +2751,18 @@ async function loadDutyCalendar() {
       html += `
         <div onclick="$('selectedDate').value='${dateStr}'; switchTab('daily')" class="cursor-pointer p-2.5 rounded-xl border transition hover:shadow-md ${isApp ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'}">
           <div class="flex items-center justify-between">
-            <span class="font-serif font-bold text-sm text-slate-800">${d}</span>
+            <span class="font-display font-extrabold text-sm text-slate-800">${toBnNum(d)}</span>
             <span class="text-[10px]">${isApp ? '✅' : '⏳'}</span>
           </div>
-          <div class="mt-1.5 text-[11px] font-bold text-brand-dark truncate">${esc(rec.entered_by_name)}</div>
-          <div class="text-[9px] text-slate-500">রুম ${esc(rec.entered_by_room)}</div>
+          <div class="mt-1.5 text-[11px] font-bold text-brand-primary truncate">${esc(rec.entered_by_name)}</div>
+          <div class="text-[9px] text-slate-500">রুম ${esc(toBnNum(rec.entered_by_room))}</div>
         </div>
       `;
     } else {
       html += `
         <div onclick="$('selectedDate').value='${dateStr}'; switchTab('daily')" class="cursor-pointer p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100 transition">
-          <span class="font-serif font-bold text-sm text-slate-400">${d}</span>
-          <div class="mt-2 text-[10px] text-slate-300">No Entry</div>
+          <span class="font-display font-extrabold text-sm text-slate-400">${toBnNum(d)}</span>
+          <div class="mt-2 text-[10px] text-slate-300">এন্ট্রি নেই</div>
         </div>
       `;
     }
@@ -2664,42 +2771,135 @@ async function loadDutyCalendar() {
 }
 
 // ==========================================
-// 11. PROFESSIONAL PDF EXPORT (DAILY & MONTHLY)
+// ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট
+// ==========================================
+// ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট (FIXED: ফাইল সাইজ < 1MB ও নিখুঁত অ্যালাইনমেন্ট)
 // ==========================================
 async function generatePDFFromHTML(htmlMarkup, filename) {
   if (!window.jspdf || !window.html2canvas) {
-    showToast('PDF লাইব্রেরি লোড হয়নি, ইন্টারনেট চেক করুন', true);
+    showToast('পিডিএফ লাইব্রেরি লোড হয়নি, ইন্টারনেট সংযোগ পরীক্ষা করুন', true);
     return;
   }
-  showToast('PDF তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
+  showToast('হাই-কোয়ালিটি পিডিএফ তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
 
   const holder = document.createElement('div');
-  holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';
-  holder.innerHTML = htmlMarkup;
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff;z-index:-1;';
+  holder.innerHTML = `
+    <style>
+      .pdf-root * {
+        box-sizing: border-box;
+        font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif !important;
+        -webkit-font-smoothing: antialiased;
+      }
+      .pdf-root table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .pdf-root table th,
+      .pdf-root table td {
+        vertical-align: middle !important;
+        padding: 0 !important;
+        height: 28px !important;
+      }
+      .pdf-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 3px 6px 6px 6px;
+        line-height: 1.15;
+      }
+      .pdf-cell-left {
+        justify-content: flex-start;
+        padding-left: 10px;
+      }
+      .pdf-cell-right {
+        justify-content: flex-end;
+        padding-right: 12px;
+      }
+    </style>
+    <div class="pdf-root">${htmlMarkup}</div>
+  `;
   document.body.appendChild(holder);
 
   try {
     await document.fonts.ready;
-    const canvas = await html2canvas(holder, { scale: 2.5, useCORS: true, backgroundColor: '#ffffff' });
-    const imgData = canvas.toDataURL('image/jpeg', 0.95);
-    const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+    await new Promise(r => setTimeout(r, 180));
+
+    const targetEl = holder.querySelector('.pdf-root');
+    const canvas = await html2canvas(targetEl, {
+      scale: 2.6,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      windowWidth: 794
+    });
+
+    const imgData = canvas.toDataURL('image/jpeg', 0.94);
+    const pdf = new window.jspdf.jsPDF({
+      orientation: 'p',
+      unit: 'mm',
+      format: 'a4',
+      compress: true
+    });
+
     const pdfWidth = 210;
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+    const pageHeight = 297;
+    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    if (imgHeight <= pageHeight * 1.25) {
+      const scaleRatio = Math.min(1, pageHeight / imgHeight);
+      const finalWidth = pdfWidth * scaleRatio;
+      const finalHeight = imgHeight * scaleRatio;
+      const offsetX = (pdfWidth - finalWidth) / 2;
+      pdf.addImage(imgData, 'JPEG', offsetX, 0, finalWidth, finalHeight, undefined, 'SLOW');
+    } else {
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight, undefined, 'SLOW');
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight, undefined, 'SLOW');
+        heightLeft -= pageHeight;
+      }
+    }
+
     pdf.save(filename);
-    showToast('✅ PDF ডাউনলোড সম্পন্ন হয়েছে!');
+    showToast('✅ হাই-কোয়ালিটি পিডিএফ ডাউনলোড সম্পন্ন হয়েছে!');
   } catch (e) {
-    showToast('PDF তৈরিতে সমস্যা হয়েছে', true);
+    console.error('PDF Error:', e);
+    showToast('পিডিএফ তৈরিতে সমস্যা হয়েছে', true);
   } finally {
     holder.remove();
   }
 }
 
+const PDF_HOSTEL_SVG = `
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 21h18"/>
+    <path d="M5 21V7l7-4 7 4v14"/>
+    <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+    <rect x="8" y="9" width="2" height="2" rx="0.5"/>
+    <rect x="14" y="9" width="2" height="2" rx="0.5"/>
+    <rect x="8" y="13" width="2" height="2" rx="0.5"/>
+    <rect x="14" y="13" width="2" height="2" rx="0.5"/>
+  </svg>
+`;
+
 function downloadDailyPDF() {
-  if (!activeRooms.length) { showToast('রিপোর্ট তৈরির জন্য ডাটা নেই', true); return; }
+  if (!activeRooms.length) { showToast('রিপোর্ট তৈরির জন্য কোনো তথ্য নেই', true); return; }
   const dateStr = $('selectedDate').value;
-  const enteredBy = currentEntryRecord ? `${currentEntryRecord.entered_by_name} (Room ${currentEntryRecord.entered_by_room})` : 'Draft Entry';
-  const approvedBy = currentEntryRecord?.approved_by || 'Pending';
+  const formattedDate = formatDateBn(dateStr);
+  const floorLabel = getFloorOrdinalBn(currentFloor);
+  const enteredBy = currentEntryRecord
+    ? `${currentEntryRecord.entered_by_name} (রুম ${toBnNum(currentEntryRecord.entered_by_room)})`
+    : 'খসড়া এন্ট্রি';
+  const approvedBy = currentEntryRecord?.approved_by || 'অপেক্ষমাণ';
 
   let rowsHtml = '', sl = 1, totS = 0, totD = 0, totR = 0;
   activeRooms.forEach(r => {
@@ -2708,145 +2908,200 @@ function downloadDailyPDF() {
       if (p.dupur) totD++;
       if (p.raat) totR++;
       const sum = (p.sokal?1:0) + (p.dupur?1:0) + (p.raat?1:0);
+      const currentSl = sl++;
       rowsHtml += `
-        <tr style="border-bottom:1px solid #e2e8f0;background:${sl%2===0?'#f8fafc':'#fff'}">
-          <td style="padding:8px;text-align:center;font-weight:700;color:#64748b">${sl++}</td>
-          <td style="padding:8px;text-align:center;font-weight:800;color:#092e26">${esc(r.roomNo)}</td>
-          <td style="padding:8px;font-weight:700;color:#1e293b">${esc(p.name)}</td>
-          <td style="padding:8px;text-align:center;color:#d97706;font-weight:800">${p.sokal ? '✓' : '—'}</td>
-          <td style="padding:8px;text-align:center;color:#0891b2;font-weight:800">${p.dupur ? '✓' : '—'}</td>
-          <td style="padding:8px;text-align:center;color:#4f46e5;font-weight:800">${p.raat ? '✓' : '—'}</td>
-          <td style="padding:8px;text-align:center;font-weight:800;color:#092e26">${sum}</td>
+        <tr style="border-bottom:1px solid #cbd5e1;background:${currentSl%2===0?'#f8fafc':'#ffffff'}">
+          <td><div class="pdf-cell" style="font-weight:700;color:#475569">${toPdfNum(currentSl)}</div></td>
+          <td><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${esc(toBnNum(r.roomNo))}</div></td>
+          <td>
+            <div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">
+              <span>${esc(p.name)}</span>
+              ${p.isGuest ? '<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;margin-left:6px">অতিথি</span>' : ''}
+            </div>
+          </td>
+          <td><div class="pdf-cell" style="color:${p.sokal ? '#d97706' : '#94a3b8'};font-weight:800;font-size:14px">${p.sokal ? '✓' : '০'}</div></td>
+          <td><div class="pdf-cell" style="color:${p.dupur ? '#0284c7' : '#94a3b8'};font-weight:800;font-size:14px">${p.dupur ? '✓' : '০'}</div></td>
+          <td><div class="pdf-cell" style="color:${p.raat ? '#4f46e5' : '#94a3b8'};font-weight:800;font-size:14px">${p.raat ? '✓' : '০'}</div></td>
+          <td style="background:#eef2ff"><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${toPdfNum(sum)}</div></td>
         </tr>
       `;
     });
   });
 
   const markup = `
-    <div style="font-family:'Inter','Noto Sans Bengali',sans-serif;padding:32px;color:#1e293b">
-      <div style="background:linear-gradient(120deg,#092e26,#114d40);color:#fff;padding:24px;border-radius:16px;border-bottom:5px solid #eab64d;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-size:11px;letter-spacing:2px;color:#eab64d;font-weight:800">KHALIFAR NIR-2 · FLOOR ${currentFloor}</div>
-          <h1 style="margin:4px 0;font-size:28px;font-weight:800">Daily Meal Report</h1>
-          <div style="font-size:13px;color:#d1fae5">Date: <b>${dateStr}</b></div>
+    <div style="padding:24px 32px;color:#0f172a;background:#ffffff">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#ffffff;padding:18px 24px;border-radius:16px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center">
+            ${PDF_HOSTEL_SVG}
+          </div>
+          <div>
+            <div style="font-size:12px;color:#fbbf24;font-weight:700">খলিফার নীড়-২ ছাত্রাবাস · ${floorLabel}</div>
+            <h1 style="margin:2px 0;font-size:24px;font-weight:800">দৈনিক মিল বিবরণী</h1>
+            <div style="font-size:12px;color:#c7d2fe">তারিখ: <b style="color:#ffffff">${formattedDate}</b></div>
+          </div>
         </div>
-        <div style="text-align:right;font-size:12px">
-          <div>Entered By: <b>${esc(enteredBy)}</b></div>
-          <div style="margin-top:4px">Approved By: <b>${esc(approvedBy)}</b></div>
-        </div>
-      </div>
-
-      <div style="display:flex;gap:12px;margin:20px 0">
-        <div style="flex:1;background:#fffbeb;border:1px solid #fde68a;padding:12px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#92400e;font-weight:700">SOKAL</div>
-          <div style="font-size:24px;font-weight:800;color:#d97706">${totS}</div>
-        </div>
-        <div style="flex:1;background:#ecfeff;border:1px solid #a5f3fc;padding:12px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#155e75;font-weight:700">DUPUR</div>
-          <div style="font-size:24px;font-weight:800;color:#0891b2">${totD}</div>
-        </div>
-        <div style="flex:1;background:#eef2ff;border:1px solid #c7d2fe;padding:12px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#3730a3;font-weight:700">RAAT</div>
-          <div style="font-size:24px;font-weight:800;color:#4f46e5">${totR}</div>
-        </div>
-        <div style="flex:1;background:#092e26;color:#fff;padding:12px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#a7f3d0;font-weight:700">TOTAL MEALS</div>
-          <div style="font-size:24px;font-weight:800;color:#eab64d">${totS+totD+totR}</div>
+        <div style="text-align:right;font-size:12px;background:rgba(0,0,0,0.28);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.14)">
+          <div style="color:#cbd5e1">এন্ট্রিকারক: <b style="color:#ffffff">${esc(enteredBy)}</b></div>
+          <div style="margin-top:3px;color:#cbd5e1">অনুমোদনকারী: <b style="color:#fbbf24">${esc(approvedBy)}</b></div>
         </div>
       </div>
 
-      <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #cbd5e1">
+      <div style="display:flex;gap:10px;margin:14px 0">
+        <div style="flex:1;background:#fffbeb;border:1.5px solid #fde68a;padding:7px 8px 10px;border-radius:12px;text-align:center">
+          <div style="font-size:11px;color:#92400e;font-weight:700">সকালের মিল</div>
+          <div style="font-size:22px;font-weight:800;color:#d97706;line-height:1.15;margin-top:2px">${toPdfNum(totS)}</div>
+        </div>
+        <div style="flex:1;background:#f0f9ff;border:1.5px solid #bae6fd;padding:7px 8px 10px;border-radius:12px;text-align:center">
+          <div style="font-size:11px;color:#075985;font-weight:700">দুপুরের মিল</div>
+          <div style="font-size:22px;font-weight:800;color:#0284c7;line-height:1.15;margin-top:2px">${toPdfNum(totD)}</div>
+        </div>
+        <div style="flex:1;background:#eef2ff;border:1.5px solid #c7d2fe;padding:7px 8px 10px;border-radius:12px;text-align:center">
+          <div style="font-size:11px;color:#3730a3;font-weight:700">রাতের মিল</div>
+          <div style="font-size:22px;font-weight:800;color:#4f46e5;line-height:1.15;margin-top:2px">${toPdfNum(totR)}</div>
+        </div>
+        <div style="flex:1;background:#0f172a;color:#ffffff;padding:7px 8px 10px;border-radius:12px;text-align:center;border-bottom:3px solid #fbbf24">
+          <div style="font-size:11px;color:#c7d2fe;font-weight:700">সর্বমোট মিল</div>
+          <div style="font-size:22px;font-weight:800;color:#fbbf24;line-height:1.15;margin-top:2px">${toPdfNum(totS+totD+totR)}</div>
+        </div>
+      </div>
+
+      <table style="font-size:12.5px;border:1.5px solid #94a3b8">
         <thead>
-          <tr style="background:#092e26;color:#fff">
-            <th style="padding:10px">SL</th>
-            <th style="padding:10px">Room</th>
-            <th style="padding:10px;text-align:left">Student Name</th>
-            <th style="padding:10px">Sokal</th>
-            <th style="padding:10px">Dupur</th>
-            <th style="padding:10px">Raat</th>
-            <th style="padding:10px">Total</th>
+          <tr style="background:#1e1b4b;color:#ffffff">
+            <th style="width:50px"><div class="pdf-cell">ক্রম</div></th>
+            <th style="width:75px"><div class="pdf-cell">রুম নং</div></th>
+            <th><div class="pdf-cell pdf-cell-left">সদস্যের নাম</div></th>
+            <th style="width:70px;color:#fde68a"><div class="pdf-cell">সকাল</div></th>
+            <th style="width:70px;color:#bae6fd"><div class="pdf-cell">দুপুর</div></th>
+            <th style="width:70px;color:#c7d2fe"><div class="pdf-cell">রাত</div></th>
+            <th style="width:75px;color:#fbbf24;background:#0f172a"><div class="pdf-cell">মোট</div></th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #1e1b4b">
+            <td colspan="3"><div class="pdf-cell pdf-cell-right" style="color:#0f172a">সর্বমোট হিসাব:</div></td>
+            <td><div class="pdf-cell" style="color:#d97706">${toPdfNum(totS)}</div></td>
+            <td><div class="pdf-cell" style="color:#0284c7">${toPdfNum(totD)}</div></td>
+            <td><div class="pdf-cell" style="color:#4f46e5">${toPdfNum(totR)}</div></td>
+            <td style="background:#e0e7ff"><div class="pdf-cell" style="color:#1e1b4b;font-size:14px">${toPdfNum(totS+totD+totR)}</div></td>
+          </tr>
+        </tfoot>
       </table>
 
-      <div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:11px;color:#64748b">
-        <span>Khalifar Nir-2 Mess Management</span>
-        <span style="font-weight:800;color:#092e26">Official Daily Record</span>
+      <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px">
+        <div style="text-align:center">
+          <div style="width:145px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#475569">এন্ট্রিকারকের স্বাক্ষর</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:#64748b">
+          <div>খলিফার নীড়-২ · স্মার্ট ছাত্রাবাস ব্যবস্থাপনা</div>
+          <div style="font-weight:800;color:#1e1b4b;margin-top:2px">By MOHARAJ</div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:145px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#1e1b4b">ম্যানেজারের স্বাক্ষর</div>
+        </div>
       </div>
     </div>
   `;
 
-  generatePDFFromHTML(markup, `Khalifar-Nir-2_Floor-${currentFloor}_Daily_${dateStr}.pdf`);
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_দৈনিক-রিপোর্ট_${dateStr}.pdf`);
 }
 
 function downloadMonthlyPDF() {
-  if (!monthlyReportData.length) { showToast('মাসিক রিপোর্টের জন্য ডাটা নেই', true); return; }
+  if (!monthlyReportData.length) { showToast('মাসিক রিপোর্টের জন্য কোনো তথ্য নেই', true); return; }
   const monthStr = $('reportMonth').value;
+  const formattedMonth = formatMonthBn(monthStr);
+  const floorLabel = getFloorOrdinalBn(currentFloor);
   let totS = 0, totD = 0, totR = 0;
 
   const rowsHtml = monthlyReportData.map((r, i) => {
     totS += r.sokal; totD += r.dupur; totR += r.raat;
     const sum = r.sokal + r.dupur + r.raat;
     return `
-      <tr style="border-bottom:1px solid #e2e8f0;background:${i%2===1?'#f8fafc':'#fff'}">
-        <td style="padding:9px;text-align:center;font-weight:700;color:#64748b">${i+1}</td>
-        <td style="padding:9px;text-align:center;font-weight:800;color:#092e26">${esc(r.room)}</td>
-        <td style="padding:9px;font-weight:700;color:#1e293b">${esc(r.name)}</td>
-        <td style="padding:9px;text-align:center">${r.sokal}</td>
-        <td style="padding:9px;text-align:center">${r.dupur}</td>
-        <td style="padding:9px;text-align:center">${r.raat}</td>
-        <td style="padding:9px;text-align:center;font-weight:800;color:#092e26;background:#ecfdf5">${sum}</td>
+      <tr style="border-bottom:1px solid #cbd5e1;background:${i%2===1?'#f8fafc':'#ffffff'}">
+        <td><div class="pdf-cell" style="font-weight:700;color:#475569">${toPdfNum(i+1)}</div></td>
+        <td><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${esc(toBnNum(r.room))}</div></td>
+        <td><div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">${esc(r.name)}</div></td>
+        <td><div class="pdf-cell" style="font-weight:700;color:${r.sokal === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.sokal)}</div></td>
+        <td><div class="pdf-cell" style="font-weight:700;color:${r.dupur === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.dupur)}</div></td>
+        <td><div class="pdf-cell" style="font-weight:700;color:${r.raat === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.raat)}</div></td>
+        <td style="background:#eef2ff"><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${toPdfNum(sum)}</div></td>
       </tr>
     `;
   }).join('');
 
   const markup = `
-    <div style="font-family:'Inter','Noto Sans Bengali',sans-serif;padding:32px;color:#1e293b">
-      <div style="background:linear-gradient(120deg,#092e26,#114d40);color:#fff;padding:24px;border-radius:16px;border-bottom:5px solid #eab64d;display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-size:11px;letter-spacing:2px;color:#eab64d;font-weight:800">KHALIFAR NIR-2 · FLOOR ${currentFloor}</div>
-          <h1 style="margin:4px 0;font-size:28px;font-weight:800">Monthly Meal Statement</h1>
-          <div style="font-size:13px;color:#d1fae5">Month: <b>${monthStr}</b> · Published Days: <b>${$('mDaysCount').textContent}</b></div>
+    <div style="padding:22px 32px;color:#0f172a;background:#ffffff">
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#ffffff;padding:16px 22px;border-radius:16px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center">
+            ${PDF_HOSTEL_SVG}
+          </div>
+          <div>
+            <div style="font-size:12px;color:#fbbf24;font-weight:700">খলিফার নীড়-২ ছাত্রাবাস · ${floorLabel}</div>
+            <h1 style="margin:2px 0;font-size:23px;font-weight:800">মাসিক মিল বিবরণী</h1>
+            <div style="font-size:12px;color:#c7d2fe">মাস: <b style="color:#ffffff">${formattedMonth}</b> · প্রকাশিত দিন: <b style="color:#fbbf24">${$('mDaysCount').textContent} দিন</b></div>
+          </div>
         </div>
-        <div style="text-align:right">
-          <div style="font-size:11px;color:#a7f3d0">GRAND TOTAL MEALS</div>
-          <div style="font-size:32px;font-weight:800;color:#eab64d">${totS+totD+totR}</div>
+        <div style="text-align:right;background:rgba(0,0,0,0.28);padding:8px 14px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.14)">
+          <div style="font-size:11px;color:#c7d2fe;font-weight:700">সর্বমোট মাসিক মিল</div>
+          <div style="font-size:25px;font-weight:800;color:#fbbf24;line-height:1.15;margin-top:2px">${toPdfNum(totS+totD+totR)}</div>
         </div>
       </div>
 
-      <table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #cbd5e1;margin-top:20px">
+      <div style="display:flex;gap:10px;margin:12px 0">
+        <div style="flex:1;background:#fffbeb;border:1.5px solid #fde68a;padding:6px 8px 9px;border-radius:10px;text-align:center">
+          <span style="font-size:11.5px;color:#92400e;font-weight:700">মোট সকাল: </span>
+          <b style="font-size:15px;color:#d97706">${toPdfNum(totS)}</b>
+        </div>
+        <div style="flex:1;background:#f0f9ff;border:1.5px solid #bae6fd;padding:6px 8px 9px;border-radius:10px;text-align:center">
+          <span style="font-size:11.5px;color:#075985;font-weight:700">মোট দুপুর: </span>
+          <b style="font-size:15px;color:#0284c7">${toPdfNum(totD)}</b>
+        </div>
+        <div style="flex:1;background:#eef2ff;border:1.5px solid #c7d2fe;padding:6px 8px 9px;border-radius:10px;text-align:center">
+          <span style="font-size:11.5px;color:#3730a3;font-weight:700">মোট রাত: </span>
+          <b style="font-size:15px;color:#4f46e5">${toPdfNum(totR)}</b>
+        </div>
+      </div>
+
+      <table style="font-size:12.5px;border:1.5px solid #94a3b8;margin-top:4px">
         <thead>
-          <tr style="background:#092e26;color:#fff">
-            <th style="padding:10px">SL</th>
-            <th style="padding:10px">Room</th>
-            <th style="padding:10px;text-align:left">Member Name</th>
-            <th style="padding:10px">Sokal</th>
-            <th style="padding:10px">Dupur</th>
-            <th style="padding:10px">Raat</th>
-            <th style="padding:10px">Monthly Total</th>
+          <tr style="background:#1e1b4b;color:#ffffff">
+            <th style="width:50px"><div class="pdf-cell">ক্রম</div></th>
+            <th style="width:75px"><div class="pdf-cell">রুম নং</div></th>
+            <th><div class="pdf-cell pdf-cell-left">সদস্যের নাম</div></th>
+            <th style="width:70px;color:#fde68a"><div class="pdf-cell">সকাল</div></th>
+            <th style="width:70px;color:#bae6fd"><div class="pdf-cell">দুপুর</div></th>
+            <th style="width:70px;color:#c7d2fe"><div class="pdf-cell">রাত</div></th>
+            <th style="width:90px;color:#fbbf24;background:#0f172a"><div class="pdf-cell">মাসিক মোট</div></th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
         <tfoot>
-          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #092e26">
-            <td colspan="3" style="padding:10px;text-align:right">TOTAL:</td>
-            <td style="padding:10px;text-align:center">${totS}</td>
-            <td style="padding:10px;text-align:center">${totD}</td>
-            <td style="padding:10px;text-align:center">${totR}</td>
-            <td style="padding:10px;text-align:center;color:#092e26;font-size:15px">${totS+totD+totR}</td>
+          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #1e1b4b">
+            <td colspan="3"><div class="pdf-cell pdf-cell-right" style="color:#0f172a">সর্বমোট হিসাব:</div></td>
+            <td><div class="pdf-cell" style="color:#d97706">${toPdfNum(totS)}</div></td>
+            <td><div class="pdf-cell" style="color:#0284c7">${toPdfNum(totD)}</div></td>
+            <td><div class="pdf-cell" style="color:#4f46e5">${toPdfNum(totR)}</div></td>
+            <td style="background:#e0e7ff"><div class="pdf-cell" style="color:#1e1b4b;font-size:14px">${toPdfNum(totS+totD+totR)}</div></td>
           </tr>
         </tfoot>
       </table>
 
-      <div style="margin-top:24px;padding-top:12px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:11px;color:#64748b">
-        <span>Verified Monthly Record</span>
-        <span style="font-weight:800;color:#092e26">Khalifar Nir-2 Mess Management</span>
+      <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px">
+        <div style="font-size:11px;color:#64748b">
+          <div>খলিফার নীড়-২ · যাচাইকৃত মাসিক মিল বিবরণী</div>
+          <div style="font-weight:800;color:#1e1b4b;margin-top:2px">By MOHARAJ</div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:165px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#1e1b4b">ম্যানেজারের স্বাক্ষর ও সিল</div>
+        </div>
       </div>
     </div>
   `;
 
-  generatePDFFromHTML(markup, `Khalifar-Nir-2_Floor-${currentFloor}_Monthly_${monthStr}.pdf`);
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_মাসিক-রিপোর্ট_${monthStr}.pdf`);
 }
 </script>
 </body>
