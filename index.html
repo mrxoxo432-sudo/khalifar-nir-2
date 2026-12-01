@@ -189,7 +189,7 @@
         </div>
 
         <div class="flex items-center justify-between sm:justify-end gap-2.5 px-1 sm:px-0">
-          <span class="text-xs sm:text-sm text-indigo-100 font-semibold">তারিখ নির্বাচন:</span>
+          <span class="text-xs sm:text-sm text-indigo-100 font-semibold">মিলের তারিখ (১ দিন অগ্রিম):</span>
           <input type="date" id="selectedDate" onchange="onDateChange()" class="bg-white text-slate-900 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border-0 outline-none shadow-sm">
         </div>
       </div>
@@ -460,29 +460,24 @@
           </div>
         </div>
 
-        <!-- শেয়ার প্ল্যাটফর্ম বাটনসমূহ (WhatsApp, Messenger, Telegram, Instagram) -->
         <div class="space-y-2">
           <span class="block text-[11px] font-bold text-slate-500">যেকোনো মাধ্যমে সরাসরি শেয়ার করুন:</span>
           <div class="grid grid-cols-2 gap-2.5">
-            <!-- WhatsApp (নম্বর ছাড়া, কন্টাক্ট সিলেক্ট করে শেয়ার হবে) -->
             <a id="directWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
               <span>WhatsApp</span>
             </a>
 
-            <!-- Messenger -->
             <button type="button" onclick="shareViaPlatform('messenger')" class="py-3 px-3 rounded-2xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57l-2.88 4.57c-.46.73-1.45.92-2.15.4l-2.32-1.74a.56.56 0 0 0-.68 0l-3.13 2.38c-.42.32-.97-.18-.69-.63l2.88-4.57c.46-.73 1.45-.92 2.15-.4l2.32 1.74c.2.15.48.15.68 0l3.13-2.38c.42-.32.97.18.69.63z"/></svg>
               <span>Messenger</span>
             </button>
 
-            <!-- Telegram -->
             <a id="directTelegramBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl bg-[#26A5E4] hover:bg-[#1e93ce] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
               <span>Telegram</span>
             </a>
 
-            <!-- Instagram -->
             <button type="button" onclick="shareViaPlatform('instagram')" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
               <span>Instagram</span>
@@ -522,7 +517,7 @@
         </span>
         <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">অনুমোদন সম্পন্ন হয়েছে!</h2>
         <p id="tickOverlaySubtitle" class="text-sm sm:text-base text-indigo-100 leading-relaxed">
-          আজকের মিলের হিসাব সফলভাবে যাচাই ও প্রকাশ করা হয়েছে। এখন সবাই লাইভ দেখতে পারবেন।
+          মিলের হিসাব সফলভাবে যাচাই ও প্রকাশ করা হয়েছে। এখন সবাই লাইভ দেখতে পারবেন।
         </p>
       </div>
 
@@ -748,6 +743,7 @@ let lastSyncFingerprint = '';
 const OFFLINE_QUEUE_KEY = 'kn2_offline_meal_queue_v2';
 const CACHE_MEMBERS_KEY = 'kn2_cached_members_v2';
 const MANAGER_SESSION_KEY = 'kn2_manager_session_v1';
+const DATE_SHIFT_MIGRATION_KEY = 'kn2_date_shifted_plus1_v1';
 
 const $ = id => document.getElementById(id);
 const gid = () => Math.random().toString(36).slice(2, 10);
@@ -767,6 +763,72 @@ function getFloorOrdinalBn(floor) {
   if (Number(floor) === 1) return '১ম তলা';
   if (Number(floor) === 2) return '২য় তলা';
   return '৩য় তলা';
+}
+
+// যেকোনো YYYY-MM-DD তারিখের সাথে নির্দিষ্ট দিন যোগ/বিয়োগ করার হেল্পার
+function addDaysToDateStr(dateStr, days = 1) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${ny}-${nm}-${nd}`;
+}
+
+// আজকের তারিখের সাথে ১ দিন যোগ করে ডিফল্ট হিসাবের তারিখ নির্ধারণ (যেমন: ১ তারিখ এন্ট্রি দিলে ২ তারিখের হিসাব)
+function getEffectiveDefaultDate() {
+  const now = new Date();
+  const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// ডাটাবেজ ও লোকাল কিউতে থাকা আগের সকল এন্ট্রির তারিখ ১ দিন এগিয়ে নেওয়ার মাইগ্রেশন
+async function migrateAllPreviousEntriesPlusOneDay() {
+  if (!navigator.onLine) return;
+  if (localStorage.getItem(DATE_SHIFT_MIGRATION_KEY) === 'done') return;
+
+  try {
+    // লোকাল অফলাইন কিউ আপডেট
+    const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+    if (queue.length > 0) {
+      const updatedQueue = queue.map(q => ({
+        ...q,
+        entry_date: addDaysToDateStr(q.entry_date, 1)
+      }));
+      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(updatedQueue));
+    }
+
+    // সুপাবেজ ডাটাবেজের সব আগের meal_entries তারিখ উল্টো ক্রমে (সর্বশেষ তারিখ আগে) ১ দিন এগিয়ে আপডেট করা যাতে ইউনিক কনস্ট্রেইন্ট সংঘর্ষ না হয়
+    const { data: entries, error } = await sb
+      .from('meal_entries')
+      .select('id, entry_date, floor')
+      .order('entry_date', { ascending: false });
+
+    if (error) throw error;
+
+    if (entries && entries.length > 0) {
+      for (const row of entries) {
+        const nextDate = addDaysToDateStr(row.entry_date, 1);
+        if (nextDate && nextDate !== row.entry_date) {
+          const { error: updErr } = await sb
+            .from('meal_entries')
+            .update({ entry_date: nextDate })
+            .eq('id', row.id);
+          if (updErr) {
+            console.warn('Entry date shift warning:', row.id, updErr.message);
+          }
+        }
+      }
+    }
+
+    localStorage.setItem(DATE_SHIFT_MIGRATION_KEY, 'done');
+  } catch (err) {
+    console.warn('Date shift migration will retry later:', err.message);
+  }
 }
 
 function formatDateBn(dateStr) {
@@ -824,14 +886,6 @@ function showConfirmDialog(message) {
   });
 }
 
-function getLocalTodayDate() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function getMonthDateRange(monthStr) {
   const [year, month] = monthStr.split('-').map(Number);
   const lastDay = new Date(year, month, 0).getDate();
@@ -863,6 +917,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (approveToken) {
     $('mainAppShell').classList.add('hidden');
     $('magicReviewShell').classList.remove('hidden');
+    await migrateAllPreviousEntriesPlusOneDay();
     await renderMagicReviewPage(approveToken);
     return;
   }
@@ -871,15 +926,17 @@ window.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function initializeStandardApp() {
-  const today = getLocalTodayDate();
-  const thisMonth = today.slice(0, 7);
-  $('selectedDate').value = today;
-  $('reportMonth').value = thisMonth;
-  $('dutyMonth').value = thisMonth;
+  // ডিফল্ট তারিখ ১ দিন অগ্রিম সেট করা (যেমন: আজ ১ তারিখ হলে ২ তারিখের হিসাব দেখাবে ও এন্ট্রি হবে)
+  const effectiveDate = getEffectiveDefaultDate();
+  const effectiveMonth = effectiveDate.slice(0, 7);
+  $('selectedDate').value = effectiveDate;
+  $('reportMonth').value = effectiveMonth;
+  $('dutyMonth').value = effectiveMonth;
 
   updateNetworkStatus();
-  window.addEventListener('online', () => {
+  window.addEventListener('online', async () => {
     updateNetworkStatus();
+    await migrateAllPreviousEntriesPlusOneDay();
     syncOfflineQueue(true);
   });
   window.addEventListener('offline', updateNetworkStatus);
@@ -892,6 +949,9 @@ async function initializeStandardApp() {
   setInterval(() => {
     if (navigator.onLine) syncOfflineQueue(false);
   }, 15000);
+
+  // আগের সকল ডাটাবেজ ও লোকাল এন্ট্রির তারিখ ১ দিন এগিয়ে নেওয়া
+  await migrateAllPreviousEntriesPlusOneDay();
 
   const savedMgr = localStorage.getItem(MANAGER_SESSION_KEY);
   if (savedMgr) {
@@ -1216,7 +1276,7 @@ function openWhatsappShareModal(payload, approvalToken) {
 
   const shareMessage = [
     `*খলিফার নীড়-২ ছাত্রাবাস | মিল অনুমোদনের অনুরোধ*`,
-    `📅 তারিখ: *${formatDateBn(payload.entry_date)}*`,
+    `📅 হিসাবের তারিখ: *${formatDateBn(payload.entry_date)}*`,
     `🏢 তলা: *${floorLabel}*`,
     `👤 এন্ট্রি দিয়েছেন: *${payload.entered_by_name}* (রুম ${toBnNum(payload.entered_by_room)})`,
     `🍽️ মিল সারসংক্ষেপ: সকাল *${toBnNum(totS)}*, দুপুর *${toBnNum(totD)}*, রাত *${toBnNum(totR)}* (মোট: *${toBnNum(grandTotal)}*)`,
@@ -1227,10 +1287,7 @@ function openWhatsappShareModal(payload, approvalToken) {
 
   latestShareText = shareMessage;
 
-  // নম্বর ছাড়া WhatsApp শেয়ার (যেকোনো কন্টাক্ট বা গ্রুপে পাঠানো যাবে)
   $('directWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`;
-
-  // Telegram শেয়ার
   $('directTelegramBtn').href = `https://t.me/share/url?url=${encodeURIComponent(magicUrl)}&text=${encodeURIComponent(shareMessage.replace(magicUrl, '').trim())}`;
 
   $('whatsappShareModal').classList.replace('hidden', 'flex');
@@ -1877,14 +1934,15 @@ function renderEntryStatus() {
   submitSaveBtn.classList.remove('hidden');
 
   const floorLabel = getFloorOrdinalBn(currentFloor);
+  const selectedDateBn = formatDateBn($('selectedDate').value);
 
   if (!currentEntryRecord) {
     icon.className = 'w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold shrink-0';
     icon.textContent = '📝';
-    title.textContent = `${floorLabel}-এর নতুন মিল এন্ট্রি`;
+    title.textContent = `${floorLabel} · ${selectedDateBn}-এর মিল এন্ট্রি`;
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
     badge.textContent = 'খসড়া';
-    desc.textContent = 'মিল নির্বাচন করে "সংরক্ষণ ও সাবমিট করুন" বাটনে চাপ দিন। ম্যানেজারকে পাঠানোর জন্য হোয়াটসঅ্যাপ লিংক তৈরি হবে।';
+    desc.textContent = `এই এন্ট্রিটি ${selectedDateBn}-এর হিসাব হিসেবে যুক্ত হবে। মিল নির্বাচন করে "সংরক্ষণ ও সাবমিট করুন" বাটনে চাপ দিন।`;
   } else if (currentEntryRecord.status === 'pending_offline') {
     card.classList.add('pending-glow', 'border-amber-400');
     icon.className = 'w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl font-bold shrink-0';
@@ -2256,7 +2314,7 @@ async function confirmAndSaveEntry() {
   try {
     await pushEntryToSupabase(payload);
     await loadDailyEntry(false);
-    showToast('✅ সফলভাবে সংরক্ষণ ও সাবমিট হয়েছে!');
+    showToast(`✅ ${formatDateBn(entryDate)}-এর হিসাব হিসেবে সফলভাবে সাবমিট হয়েছে!`);
     openWhatsappShareModal(payload, randomToken);
   } catch (err) {
     console.error('Supabase Save Error:', err);
@@ -2772,8 +2830,6 @@ async function loadDutyCalendar() {
 
 // ==========================================
 // ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট
-// ==========================================
-// ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট (FIXED: ফাইল সাইজ < 1MB ও নিখুঁত অ্যালাইনমেন্ট)
 // ==========================================
 async function generatePDFFromHTML(htmlMarkup, filename) {
   if (!window.jspdf || !window.html2canvas) {
