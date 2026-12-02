@@ -1331,7 +1331,7 @@ async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
                         <td class="p-3 font-bold text-brand-primary">${esc(toBnNum(it.room_no))}</td>
                         <td class="p-3 font-semibold text-slate-800">
                           ${esc(it.member_name)}
-                          ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিথি</span>' : ''}
+                          ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিরিক্ত</span>' : ''}
                         </td>
                         <td class="p-3 text-center font-bold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
                         <td class="p-3 text-center font-bold ${it.dupur ? 'text-sky-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
@@ -1516,7 +1516,7 @@ async function renderMagicReviewPage(token) {
                     <td class="p-3 font-bold text-brand-primary">${esc(toBnNum(it.room_no))}</td>
                     <td class="p-3 font-semibold text-slate-800">
                       ${esc(it.member_name)}
-                      ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিথি</span>' : ''}
+                      ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিরিক্ত</span>' : ''}
                     </td>
                     <td class="p-3 text-center font-bold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
                     <td class="p-3 text-center font-bold ${it.dupur ? 'text-sky-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
@@ -2503,7 +2503,7 @@ function buildRoomCardHTML(room, animDelayMs = 0) {
                     ${esc((p.name || 'অ')[0])}
                   </div>
                   ${p.isGuest
-                    ? `<input type="text" value="${esc(p.name)}" oninput="updateGuestName('${room.id}', '${p.pid}', this.value)" placeholder="অতিথির নাম লিখুন..." class="w-full text-sm font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1">`
+                    ? `<input type="text" value="${esc(p.name)}" oninput="updateGuestName('${room.id}', '${p.pid}', this.value)" placeholder=" নাম লিখুন..." class="w-full text-sm font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-1">`
                     : `<span class="font-bold text-sm sm:text-base text-slate-800 truncate">${esc(p.name)}</span>`
                   }
                 </div>
@@ -2732,7 +2732,7 @@ function getFlattenedItems(entryId = null) {
       const obj = {
         member_id: safeMemberId,
         room_no: cleanRoomNo,
-        member_name: (p.name || '').trim() || 'অতিথি',
+        member_name: (p.name || '').trim() || 'অতিরিক্ত',
         sokal: !!p.sokal,
         dupur: !!p.dupur,
         raat: !!p.raat,
@@ -2758,7 +2758,7 @@ async function confirmAndSaveEntry() {
   for (const r of activeRooms) {
     for (const p of r.people) {
       if (p.isGuest && (p.sokal || p.dupur || p.raat) && !(p.name || '').trim()) {
-        showToast(`রুম ${toBnNum(r.roomNo)}-এর অতিথির নাম লিখুন!`, true);
+        showToast(`রুম ${toBnNum(r.roomNo)}- নাম লিখুন!`, true);
         return;
       }
     }
@@ -3623,7 +3623,7 @@ function buildSingleFloorA4SheetHTML({
         <td>
           <div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">
             <span class="pdf-bn-text">${esc(r.name)}</span>
-            ${r.isGuest ? '<span class="pdf-pill" style="font-size:9.5px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin-left:6px;font-weight:800">অতিথি</span>' : ''}
+            ${r.isGuest ? '<span class="pdf-pill" style="font-size:9.5px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin-left:6px;font-weight:800">অতিরিক্ত</span>' : ''}
           </div>
         </td>
         <td><div class="pdf-cell" style="color:${r.sokalColor};font-weight:800"><span class="pdf-bn-num">${r.sokalText}</span></div></td>
