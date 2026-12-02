@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
   tailwind.config = {
     theme: {
@@ -100,10 +100,10 @@
   <!-- অফলাইন / সিঙ্ক স্ট্যাটাস ব্যানার -->
   <div id="networkBanner" class="hidden bg-amber-600 text-white text-xs font-semibold py-2.5 px-4 text-center sticky top-0 z-50 shadow-md flex items-center justify-center gap-2">
     <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-    <span>আপনি এখন অফলাইনে আছেন। তথ্যগুলো লোকালি সংরক্ষিত হচ্ছে এবং ইন্টারনেট সংযোগ পেলেই স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।</span>
+    <span>আপনি এখন অফলাইনে আছেন। তথ্যগুলো লোকালি নিরাপদে সংরক্ষিত হচ্ছে এবং ইন্টারনেট সংযোগ পেলেই স্বয়ংক্রিয়ভাবে সিঙ্ক হবে।</span>
   </div>
 
-  <!-- ম্যানেজার ম্যাজিক লিংক রিভিউ পেজ -->
+  <!-- ম্যানেজার ম্যাজিক লিংক রিভিউ পেজ (একক এন্ট্রি অনুমোদনের জন্য) -->
   <section id="magicReviewShell" class="hidden min-h-screen bg-slate-100 pb-16">
     <header class="glass-header text-white py-5 px-4 shadow-xl">
       <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -134,6 +134,46 @@
       <div class="bg-white rounded-3xl p-8 text-center shadow-sm border border-slate-200">
         <div class="animate-spin w-8 h-8 border-4 border-brand-primary border-t-transparent rounded-full mx-auto mb-3"></div>
         <p class="text-sm font-bold text-slate-600">মিলের সম্পূর্ণ হিসাব লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- সমন্বিত সকল তলার (১ম, ২য়, ৩য় তলা) দৈনিক রিপোর্ট ভিউ পেজ -->
+  <section id="allFloorsReportShell" class="hidden min-h-screen bg-slate-100 pb-16">
+    <header class="glass-header text-white py-5 px-4 shadow-xl">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl border-2 border-brand-gold/80 bg-indigo-950/60 flex items-center justify-center text-brand-gold shadow-inner shrink-0">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M5 21V7l7-4 7 4v14"/>
+              <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
+              <rect x="8" y="9" width="2" height="2" rx="0.5"/>
+              <rect x="14" y="9" width="2" height="2" rx="0.5"/>
+              <rect x="8" y="13" width="2" height="2" rx="0.5"/>
+              <rect x="14" y="13" width="2" height="2" rx="0.5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold tracking-wider text-brand-gold block">খলিফার নীড়-২ · সকল তলার সমন্বিত মিল তালিকা</span>
+            <h1 id="allFloorsHeaderTitle" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">১ম, ২য় ও ৩য় তলার সম্পূর্ণ মিল রিপোর্ট</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="downloadAllFloorsPdfBtn" onclick="downloadAllFloorsCombinedPDF()" class="hidden bg-brand-gold hover:bg-amber-300 text-slate-950 text-xs font-extrabold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+            <span>📄 সমন্বিত পিডিএফ</span>
+          </button>
+          <button onclick="exitMagicReviewMode()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+            <span>🏠 মূল পাতায় যান</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="allFloorsReportContent" class="max-w-4xl mx-auto px-4 mt-6 space-y-5">
+      <div class="bg-white rounded-3xl p-8 text-center shadow-sm border border-slate-200">
+        <div class="animate-spin w-8 h-8 border-4 border-brand-primary border-t-transparent rounded-full mx-auto mb-3"></div>
+        <p class="text-sm font-bold text-slate-600">১ম, ২য় ও ৩য় তলার সকল মিলের তথ্য লোড হচ্ছে...</p>
       </div>
     </div>
   </section>
@@ -407,7 +447,55 @@
     <main id="view-manager" class="hidden max-w-5xl mx-auto px-4 mt-5 space-y-5">
       <div class="bg-white p-4 rounded-2xl border border-slate-200/90 card-elevated">
         <h2 class="font-display font-extrabold text-xl text-slate-800">ম্যানেজার নিয়ন্ত্রণ প্যানেল</h2>
-        <p class="text-xs text-slate-500 mt-0.5">অপেক্ষমাণ মিল এন্ট্রি অনুমোদন, ভুল তারিখ সংশোধন, নতুন ম্যানেজার আবেদন যাচাই এবং আর্কাইভ নিয়ন্ত্রণ করুন।</p>
+        <p class="text-xs text-slate-500 mt-0.5">সকল তলার সমন্বিত শেয়ার লিংক তৈরি, অপেক্ষমাণ মিল এন্ট্রি অনুমোদন, ভুল তারিখ সংশোধন এবং আর্কাইভ নিয়ন্ত্রণ করুন।</p>
+      </div>
+
+      <!-- নতুন ফিচার: তারিখ নির্বাচন করে ১ম, ২য় ও ৩য় তলার সকল এন্ট্রির শেয়ার লিংক তৈরি -->
+      <div class="bg-gradient-to-br from-indigo-950 via-brand-primary to-slate-900 text-white p-5 rounded-3xl border-2 border-brand-gold/60 card-elevated space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1">
+              ✨হোস্টেল শেয়ার লিংক জেনারেট
+            </span>
+            <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">সকল তলার (১ম, ২য় ও ৩য় তলা) সমন্বিত মিল লিংক তৈরি</h3>
+            <p class="text-xs text-indigo-200 mt-0.5">নির্দিষ্ট তারিখ নির্বাচন করে লিংক তৈরি করলে ওই তারিখের ১ম, ২য় ও ৩য় তলার সকল এন্ট্রি একসাথে দেখাবে।</p>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/15 p-3.5 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-brand-gold mb-1.5">📅 কোন তারিখের সকল তলার এন্ট্রি দেখাতে চান?</label>
+            <input type="date" id="allFloorsShareDateInput" class="w-full bg-white text-slate-900 text-sm font-extrabold px-3.5 py-2.5 rounded-xl border-0 outline-none shadow">
+          </div>
+          <div class="w-full sm:w-48">
+            <label class="block text-xs font-bold text-indigo-200 mb-1.5">কোন এন্ট্রি দেখাবে?</label>
+            <select id="allFloorsShareFilterInput" class="w-full bg-white text-slate-900 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-0 outline-none shadow">
+              <option value="all">সব এন্ট্রি (অনুমোদিত + অপেক্ষমাণ)</option>
+              <option value="approved">শুধুমাত্র অনুমোদিত এন্ট্রি</option>
+            </select>
+          </div>
+          <button onclick="generateAllFloorsShareLink()" class="bg-brand-gold hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition shrink-0 flex items-center justify-center gap-1.5">
+            <span>🔗 লিংক তৈরি করুন</span>
+          </button>
+        </div>
+
+        <!-- জেনারেট হওয়া লিংক বক্স -->
+        <div id="allFloorsGeneratedBox" class="hidden bg-slate-950/60 border border-brand-gold/40 p-3.5 rounded-2xl space-y-3 animate-card">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text" id="allFloorsShareLinkOutput" readonly class="flex-1 bg-white/10 text-brand-gold text-xs font-mono px-3 py-2 rounded-xl border border-white/15 outline-none select-all">
+            <div class="flex items-center gap-2">
+              <button onclick="copyAllFloorsShareLink()" class="flex-1 sm:flex-none bg-white hover:bg-slate-200 text-slate-900 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+                📋 কপি করুন
+              </button>
+              <a id="allFloorsPreviewBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
+                👁️ প্রিভিউ দেখুন
+              </a>
+              <a id="allFloorsWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
+                💬 WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="bg-white p-4 rounded-2xl border border-amber-200 card-elevated space-y-3">
@@ -784,23 +872,25 @@ let realtimeChannel = null;
 let pollFallbackTimer = null;
 let isSyncingQueue = false;
 let lastSyncFingerprint = '';
-let loadRequestCounter = 0; // রেস-কন্ডিশন প্রতিরোধের জন্য
+let loadRequestCounter = 0;
 
-const OFFLINE_QUEUE_KEY = 'kn2_offline_meal_queue_v3';
-const CACHE_MEMBERS_KEY = 'kn2_cached_members_v3';
+// সকল তলার সমন্বিত ভিউয়ের ডাটা সংরক্ষণের জন্য
+let combinedFloorsReportData = null;
+
+const OFFLINE_QUEUE_KEY = 'kn2_offline_meal_queue_v4';
+const CACHE_MEMBERS_KEY = 'kn2_cached_members_v4';
+const CACHE_ENTRIES_PREFIX = 'kn2_cached_entry_v4_';
 const MANAGER_SESSION_KEY = 'kn2_manager_session_v1';
 
 const $ = id => document.getElementById(id);
 const gid = () => Math.random().toString(36).slice(2, 10);
 const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// বাংলা সংখ্যাকে ইংরেজি সংখ্যায় রূপান্তর (ডাটাবেস ও তারিখের নির্ভুলতার জন্য)
 function toEnNum(val) {
   const bnMap = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
   return String(val ?? '').replace(/[০-৯]/g, d => bnMap[d] ?? d);
 }
 
-// ইংরেজি সংখ্যাকে বাংলা সংখ্যায় রূপান্তর (প্রদর্শনের জন্য)
 function toBnNum(val) {
   const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   return String(val ?? '').replace(/\d/g, d => bnDigits[Number(d)]);
@@ -810,7 +900,6 @@ function toPdfNum(val) {
   return toBnNum(Number(val || 0));
 }
 
-// তারিখকে কঠোরভাবে YYYY-MM-DD (ইংরেজি ডিজিট) ফরম্যাটে নরমালাইজ করা
 function normalizeDateStr(rawDate) {
   const cleaned = toEnNum(String(rawDate || '')).trim();
   const match = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -826,7 +915,6 @@ function normalizeDateStr(rawDate) {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
 }
 
-// মাসকে কঠোরভাবে YYYY-MM (ইংরেজি ডিজিট) ফরম্যাটে নরমালাইজ করা
 function normalizeMonthStr(rawMonth) {
   const cleaned = toEnNum(String(rawMonth || '')).trim();
   const match = cleaned.match(/^(\d{4})-(\d{1,2})/);
@@ -839,7 +927,6 @@ function normalizeMonthStr(rawMonth) {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}`;
 }
 
-// লোকাল টাইমজোনের আজকের তারিখ (কখনোই UTC অফসেটে পরিবর্তন হবে না)
 function getLocalTodayDate() {
   const now = new Date();
   const y = now.getFullYear();
@@ -848,7 +935,6 @@ function getLocalTodayDate() {
   return `${y}-${m}-${d}`;
 }
 
-// ডিফল্ট এন্ট্রির জন্য আগামীকালের তারিখ (+১ দিন)
 function getDefaultEntryDate() {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -949,6 +1035,12 @@ function buildMagicApprovalUrl(token) {
   return `${baseUrl}?approve_token=${encodeURIComponent(token)}`;
 }
 
+function buildAllFloorsShareUrl(dateStr, filterMode = 'all') {
+  const baseUrl = window.location.href.split('?')[0].split('#')[0];
+  const safeDate = normalizeDateStr(dateStr);
+  return `${baseUrl}?all_floors_date=${encodeURIComponent(safeDate)}&scope=${encodeURIComponent(filterMode)}`;
+}
+
 function showConfirmDialog(message) {
   return new Promise(resolve => {
     const modal = $('confirmDialogModal');
@@ -977,16 +1069,25 @@ function showToast(msg, isError = false) {
 }
 
 // ==========================================
-// ২. ইনিশিয়ালাইজেশন, ম্যাজিক লিংক ও রিয়েল-টাইম
+// ২. ইনিশিয়ালাইজেশন, ম্যাজিক লিংক ও সকল তলার সমন্বিত ভিউ
 // ==========================================
 window.addEventListener('DOMContentLoaded', async () => {
   const urlParams = new URLSearchParams(window.location.search);
   const approveToken = urlParams.get('approve_token');
+  const allFloorsDate = urlParams.get('all_floors_date');
+  const scope = urlParams.get('scope') || 'all';
 
   if (approveToken) {
     $('mainAppShell').classList.add('hidden');
     $('magicReviewShell').classList.remove('hidden');
     await renderMagicReviewPage(approveToken);
+    return;
+  }
+
+  if (allFloorsDate) {
+    $('mainAppShell').classList.add('hidden');
+    $('allFloorsReportShell').classList.remove('hidden');
+    await renderAllFloorsCombinedPage(normalizeDateStr(allFloorsDate), scope);
     return;
   }
 
@@ -999,6 +1100,9 @@ async function initializeStandardApp() {
   $('selectedDate').value = defaultEntryDate;
   $('reportMonth').value = thisMonth;
   $('dutyMonth').value = thisMonth;
+  if ($('allFloorsShareDateInput')) {
+    $('allFloorsShareDateInput').value = defaultEntryDate;
+  }
   updateSelectedDatePreview(defaultEntryDate);
 
   updateNetworkStatus();
@@ -1035,8 +1139,8 @@ async function initializeStandardApp() {
         }
       }
     } catch (e) {
-      currentManager = null;
-      localStorage.removeItem(MANAGER_SESSION_KEY);
+      // নেটওয়ার্ক সাময়িকভাবে না থাকলেও লোকাল সেশন অক্ষত রাখা হবে
+      console.warn('Session check skipped due to network:', e);
     }
   }
   updateAuthUI();
@@ -1053,8 +1157,253 @@ function exitMagicReviewMode() {
   const cleanUrl = window.location.href.split('?')[0];
   window.history.replaceState({}, document.title, cleanUrl);
   $('magicReviewShell').classList.add('hidden');
+  $('allFloorsReportShell').classList.add('hidden');
   $('mainAppShell').classList.remove('hidden');
   initializeStandardApp();
+}
+
+// ==========================================
+// ২.১ সকল তলার (১ম, ২য়, ৩য় তলা) সমন্বিত পেজ রেন্ডারার
+// ==========================================
+async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
+  const container = $('allFloorsReportContent');
+  $('allFloorsHeaderTitle').textContent = `📅 ${formatDateBn(targetDate)} · সকল তলার মিল তালিকা`;
+
+  try {
+    let query = sb.from('meal_entries')
+      .select('*')
+      .eq('entry_date', targetDate)
+      .in('floor', [1, 2, 3])
+      .neq('status', 'rejected')
+      .order('floor', { ascending: true });
+
+    if (scope === 'approved') {
+      query = query.eq('status', 'approved');
+    }
+
+    const { data: entries, error } = await query;
+    if (error) throw error;
+
+    const validEntries = entries || [];
+    if (!validEntries.length) {
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-8 text-center shadow-md border border-slate-200 space-y-3">
+          <div class="text-4xl">📭</div>
+          <h2 class="font-display font-extrabold text-xl text-slate-800">${esc(formatDateBn(targetDate))} তারিখে কোনো মিল এন্ট্রি পাওয়া যায়নি</h2>
+          <p class="text-xs sm:text-sm text-slate-500">১ম, ২য় বা ৩য় তলার কোনো এন্ট্রি এখনো জমা পড়েনি অথবা অনুমোদিত হয়নি।</p>
+          <button onclick="exitMagicReviewMode()" class="mt-2 bg-brand-primary text-white text-xs font-bold px-5 py-2.5 rounded-xl">মূল পাতায় ফিরে যান</button>
+        </div>
+      `;
+      return;
+    }
+
+    const entryIds = validEntries.map(e => e.id);
+    const { data: allItems, error: itemsErr } = await sb.from('meal_items')
+      .select('*')
+      .in('entry_id', entryIds);
+
+    if (itemsErr) throw itemsErr;
+
+    let grandSokal = 0, grandDupur = 0, grandRaat = 0;
+    const floorSections = [1, 2, 3].map(floorNum => {
+      const entry = validEntries.find(e => Number(e.floor) === floorNum);
+      if (!entry) {
+        return { floor: floorNum, entry: null, items: [], sokal: 0, dupur: 0, raat: 0 };
+      }
+      const floorItems = (allItems || [])
+        .filter(it => it.entry_id === entry.id)
+        .sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
+
+      let fS = 0, fD = 0, fR = 0;
+      floorItems.forEach(it => {
+        if (it.sokal) fS++;
+        if (it.dupur) fD++;
+        if (it.raat) fR++;
+      });
+
+      grandSokal += fS;
+      grandDupur += fD;
+      grandRaat += fR;
+
+      return { floor: floorNum, entry, items: floorItems, sokal: fS, dupur: fD, raat: fR };
+    });
+
+    combinedFloorsReportData = {
+      targetDate,
+      scope,
+      floorSections,
+      grandSokal,
+      grandDupur,
+      grandRaat
+    };
+
+    $('downloadAllFloorsPdfBtn').classList.remove('hidden');
+
+    container.innerHTML = `
+      <!-- সর্বমোট সামারি কার্ড (১+২+৩ তলা মিলিয়ে) -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-xs font-bold text-brand-primary bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
+              ${scope === 'approved' ? '✅ শুধুমাত্র অনুমোদিত এন্ট্রি' : '📋 সকল জমাকৃত এন্ট্রি (১ম, ২য় ও ৩য় তলা)'}
+            </span>
+            <h2 class="font-display font-extrabold text-xl text-slate-800 mt-2">সর্বমোট মিল সারসংক্ষেপ (১ম + ২য় + ৩য় তলা)</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-500 block">তারিখ</span>
+            <span class="font-display font-extrabold text-base text-brand-primary">${esc(formatDateBn(targetDate))}</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl">
+            <span class="text-xs font-bold text-amber-800 block">মোট সকাল</span>
+            <b class="text-2xl sm:text-3xl font-extrabold text-amber-600">${toBnNum(grandSokal)}</b>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 p-3.5 rounded-2xl">
+            <span class="text-xs font-bold text-sky-800 block">মোট দুপুর</span>
+            <b class="text-2xl sm:text-3xl font-extrabold text-sky-600">${toBnNum(grandDupur)}</b>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl">
+            <span class="text-xs font-bold text-indigo-800 block">মোট রাত</span>
+            <b class="text-2xl sm:text-3xl font-extrabold text-indigo-600">${toBnNum(grandRaat)}</b>
+          </div>
+          <div class="bg-brand-dark text-white p-3.5 rounded-2xl border-b-4 border-brand-gold">
+            <span class="text-xs font-bold text-indigo-200 block">সর্বমোট মিল</span>
+            <b class="text-2xl sm:text-3xl font-extrabold text-brand-gold">${toBnNum(grandSokal + grandDupur + grandRaat)}</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- প্রতিটি তলার আলাদা আলাদা বিস্তারিত সেকশন -->
+      ${floorSections.map(sec => {
+        const floorLabel = getFloorOrdinalBn(sec.floor);
+        if (!sec.entry) {
+          return `
+            <div class="bg-white rounded-3xl p-5 border border-dashed border-slate-300 text-center">
+              <span class="inline-block bg-slate-100 text-slate-700 text-xs font-extrabold px-3 py-1 rounded-full mb-1">${floorLabel}</span>
+              <p class="text-xs sm:text-sm text-slate-500 font-semibold">${floorLabel}-এর কোনো এন্ট্রি এই তারিখে পাওয়া যায়নি।</p>
+            </div>
+          `;
+        }
+
+        const isApp = sec.entry.status === 'approved';
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="bg-brand-primary text-brand-gold text-xs font-extrabold px-3 py-1 rounded-full">${floorLabel}</span>
+                  ${isApp
+                    ? '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">✅ অনুমোদিত</span>'
+                    : '<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">⏳ অপেক্ষমাণ</span>'
+                  }
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  এন্ট্রি: <b class="text-slate-800">${esc(sec.entry.entered_by_name)}</b> (রুম ${esc(toBnNum(sec.entry.entered_by_room))})
+                </p>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-extrabold">
+                <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">সকাল: ${toBnNum(sec.sokal)}</span>
+                <span class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg">দুপুর: ${toBnNum(sec.dupur)}</span>
+                <span class="bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">রাত: ${toBnNum(sec.raat)}</span>
+                <span class="bg-brand-dark text-brand-gold px-2.5 py-1 rounded-lg">মোট: ${toBnNum(sec.sokal + sec.dupur + sec.raat)}</span>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-brand-dark text-white">
+                    <th class="p-3 font-bold">রুম</th>
+                    <th class="p-3 font-bold">সদস্যের নাম</th>
+                    <th class="p-3 text-center font-bold text-amber-300">সকাল</th>
+                    <th class="p-3 text-center font-bold text-sky-300">দুপুর</th>
+                    <th class="p-3 text-center font-bold text-indigo-300">রাত</th>
+                    <th class="p-3 text-center font-bold text-brand-gold">মোট</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${sec.items.map((it, idx) => {
+                    const sum = (it.sokal ? 1 : 0) + (it.dupur ? 1 : 0) + (it.raat ? 1 : 0);
+                    return `
+                      <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
+                        <td class="p-3 font-bold text-brand-primary">${esc(toBnNum(it.room_no))}</td>
+                        <td class="p-3 font-semibold text-slate-800">
+                          ${esc(it.member_name)}
+                          ${it.is_guest ? '<span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">অতিথি</span>' : ''}
+                        </td>
+                        <td class="p-3 text-center font-bold ${it.sokal ? 'text-amber-600' : 'text-slate-300'}">${it.sokal ? '✓' : '—'}</td>
+                        <td class="p-3 text-center font-bold ${it.dupur ? 'text-sky-600' : 'text-slate-300'}">${it.dupur ? '✓' : '—'}</td>
+                        <td class="p-3 text-center font-bold ${it.raat ? 'text-indigo-600' : 'text-slate-300'}">${it.raat ? '✓' : '—'}</td>
+                        <td class="p-3 text-center font-extrabold text-brand-primary bg-indigo-50/40">${toBnNum(sum)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  } catch (err) {
+    container.innerHTML = `
+      <div class="bg-white rounded-3xl p-8 text-center shadow-md border border-red-200 space-y-3">
+        <div class="text-4xl">❌</div>
+        <h2 class="font-bold text-lg text-slate-800">সকল তলার তথ্য লোড করতে সমস্যা হয়েছে</h2>
+        <p class="text-xs text-slate-500">${esc(err.message)}</p>
+      </div>
+    `;
+  }
+}
+
+function generateAllFloorsShareLink() {
+  if (!currentManager) {
+    showToast('🔒 শুধুমাত্র ম্যানেজার এই লিংক তৈরি করতে পারবেন!', true);
+    return;
+  }
+  const rawDate = $('allFloorsShareDateInput').value;
+  if (!rawDate) {
+    showToast('অনুগ্রহ করে একটি তারিখ নির্বাচন করুন', true);
+    return;
+  }
+  const safeDate = normalizeDateStr(rawDate);
+  const scope = $('allFloorsShareFilterInput').value || 'all';
+  const generatedUrl = buildAllFloorsShareUrl(safeDate, scope);
+
+  $('allFloorsShareLinkOutput').value = generatedUrl;
+  $('allFloorsPreviewBtn').href = generatedUrl;
+
+  const waMsg = [
+    `*খলিফার নীড়-২ ছাত্রাবাস | সকল তলার মিল তালিকা*`,
+    `📅 তারিখ: *${formatDateBn(safeDate)}*`,
+    `🏢 তলা: *১ম, ২য় ও ৩য় তলা (সমন্বিত)*`,
+    ``,
+    `সম্পূর্ণ তালিকা দেখতে নিচের লিংকে ক্লিক করুন:`,
+    generatedUrl
+  ].join('\n');
+
+  $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`;
+  $('allFloorsGeneratedBox').classList.remove('hidden');
+
+  // ব্যাকগ্রাউন্ডে ডাটাবেসেও লগ সেভ করে রাখা হচ্ছে (নিরাপদভাবে)
+  if (navigator.onLine) {
+    sb.from('manager_share_links').insert({
+      share_token: generateRandomApprovalToken(),
+      target_date: safeDate,
+      created_by: currentManager.full_name || 'Manager'
+    }).then(() => {}).catch(() => {});
+  }
+
+  showToast(`✅ ${formatDateBn(safeDate)} তারিখের সকল তলার সমন্বিত লিংক তৈরি হয়েছে!`);
+}
+
+function copyAllFloorsShareLink() {
+  const input = $('allFloorsShareLinkOutput');
+  if (!input || !input.value) return;
+  copyTextHelper(input.value);
+  showToast('📋 সকল তলার সমন্বিত লিংক কপি হয়েছে!');
 }
 
 async function renderMagicReviewPage(token) {
@@ -1765,7 +2114,12 @@ function switchTab(tab) {
   if (tab === 'monthly') loadMonthlyReport();
   if (tab === 'duty') loadDutyCalendar();
   if (tab === 'members') renderMembersDirectory();
-  if (tab === 'manager') loadManagerControlPanel();
+  if (tab === 'manager') {
+    if ($('allFloorsShareDateInput') && !$('allFloorsShareDateInput').value) {
+      $('allFloorsShareDateInput').value = getSelectedDateSafe();
+    }
+    loadManagerControlPanel();
+  }
 }
 
 function onDateChange() {
@@ -1782,7 +2136,7 @@ async function loadMembers() {
   try {
     if (navigator.onLine) {
       const { data, error } = await sb.from('members').select('*').eq('is_active', true).order('room_no', { ascending: true });
-      if (!error && data) {
+      if (!error && data && data.length > 0) {
         allMembers = data.map(m => ({ ...m, room_no: toEnNum(m.room_no).trim() }));
         localStorage.setItem(CACHE_MEMBERS_KEY, JSON.stringify(allMembers));
         return;
@@ -1876,8 +2230,26 @@ function renderMembersDirectory() {
 }
 
 // ==========================================
-// ৬. দৈনিক মিল এন্ট্রি ও লোডিং (রেস-কন্ডিশন ও তারিখ সুরক্ষিত)
+// ৬. দৈনিক মিল এন্ট্রি ও লোডিং (ডাটা ভ্যানিশ ও রেস-কন্ডিশন সম্পূর্ণ সুরক্ষিত)
 // ==========================================
+function saveEntryToLocalCache(date, floor, entryObj, itemsList) {
+  try {
+    localStorage.setItem(`${CACHE_ENTRIES_PREFIX}${date}_${floor}`, JSON.stringify({
+      entry: entryObj,
+      items: itemsList,
+      cachedAt: Date.now()
+    }));
+  } catch (_e) {}
+}
+
+function readEntryFromLocalCache(date, floor) {
+  try {
+    return JSON.parse(localStorage.getItem(`${CACHE_ENTRIES_PREFIX}${date}_${floor}`) || 'null');
+  } catch (_e) {
+    return null;
+  }
+}
+
 async function loadDailyEntry(useStagger = true) {
   const reqId = ++loadRequestCounter;
   clearInterval(staggerTimer);
@@ -1885,9 +2257,7 @@ async function loadDailyEntry(useStagger = true) {
   const date = getSelectedDateSafe();
   const targetFloor = Number(currentFloor);
 
-  currentEntryRecord = null;
-  activeRooms = [];
-
+  // ১. প্রথমে অফলাইন কিউ চেক করা (অসিঙ্কড ডাটা যেন কখনোই হারিয়ে না যায়)
   const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
   const offlineItem = queue.find(q => normalizeDateStr(q.entry_date) === date && Number(q.floor) === targetFloor);
 
@@ -1906,6 +2276,8 @@ async function loadDailyEntry(useStagger = true) {
     return;
   }
 
+  let loadedFromServer = false;
+
   if (navigator.onLine) {
     try {
       let query = sb.from('meal_entries').select('*').eq('entry_date', date).eq('floor', targetFloor);
@@ -1917,12 +2289,17 @@ async function loadDailyEntry(useStagger = true) {
       if (error) throw error;
 
       if (entry) {
-        currentEntryRecord = entry;
         const { data: items, error: itemErr } = await sb.from('meal_items').select('*').eq('entry_id', entry.id);
         if (reqId !== loadRequestCounter) return;
         if (itemErr) throw itemErr;
-        groupItemsIntoRooms(items || []);
+
+        currentEntryRecord = entry;
+        const safeItems = items || [];
+        saveEntryToLocalCache(date, targetFloor, entry, safeItems);
+        groupItemsIntoRooms(safeItems);
+        loadedFromServer = true;
       } else {
+        // সাধারণ ইউজারের ক্ষেত্রে পেন্ডিং ড্রাফট চেক করা
         const localPending = JSON.parse(localStorage.getItem(`kn2_pending_draft_${date}_${targetFloor}`) || 'null');
         if (localPending && !currentManager) {
           const { data: serverPending } = await sb.from('meal_entries')
@@ -1935,23 +2312,29 @@ async function loadDailyEntry(useStagger = true) {
           if (serverPending) {
             currentEntryRecord = serverPending;
             groupItemsIntoRooms(localPending.items || []);
-          } else {
-            localStorage.removeItem(`kn2_pending_draft_${date}_${targetFloor}`);
-            prepareFloorMembersList();
+            loadedFromServer = true;
           }
-        } else {
-          prepareFloorMembersList();
         }
       }
     } catch (e) {
-      if (reqId !== loadRequestCounter) return;
-      prepareFloorMembersList();
+      console.warn('Server fetch failed, falling back to local cache:', e);
     }
-  } else {
-    prepareFloorMembersList();
   }
 
   if (reqId !== loadRequestCounter) return;
+
+  if (!loadedFromServer) {
+    // নেটওয়ার্ক সাময়িকভাবে না থাকলে লোকাল ব্যাকআপ ক্যাশ থেকে ডাটা রিস্টোর করা (হঠাৎ ভ্যানিশ রোধ)
+    const cachedSnapshot = readEntryFromLocalCache(date, targetFloor);
+    if (!navigator.onLine && cachedSnapshot && cachedSnapshot.entry) {
+      currentEntryRecord = cachedSnapshot.entry;
+      groupItemsIntoRooms(cachedSnapshot.items || []);
+    } else {
+      currentEntryRecord = null;
+      prepareFloorMembersList();
+    }
+  }
+
   renderEntryStatus();
   renderDailyRooms(useStagger);
   if (currentManager) updatePendingBadgeCount();
@@ -2201,7 +2584,6 @@ function addSingleRoomCard() {
 function onRoomNumberInput(roomId, val) {
   const room = activeRooms.find(r => r.id === roomId);
   if (!room) return;
-  // বাংলা বা ইংরেজি যে সংখ্যায়ই রুম নম্বর লেখা হোক, অভ্যন্তরীণভাবে ইংরেজি সংখ্যায় রাখা হবে
   const cleanRoomNo = toEnNum(val).trim();
   room.roomNo = cleanRoomNo;
 
@@ -2273,7 +2655,7 @@ function updateDailyStats() {
 }
 
 // ==========================================
-// ৭. ডিউটি, অফলাইন কিউ, তারিখ স্থানান্তর ও ম্যানেজার অনুমোদন
+// ৭. ডিউটি, অফলাইন কিউ, তারিখ স্থানান্তর ও ম্যানেজার অনুমোদন (সুরক্ষিত)
 // ==========================================
 function openDutySubmitModal() {
   if (!activeRooms.length) { showToast('আগে রুম ও মিল নির্বাচন করুন', true); return; }
@@ -2400,6 +2782,7 @@ async function confirmAndSaveEntry() {
 
   closeDutyModal();
   localStorage.setItem(`kn2_pending_draft_${entryDate}_${targetFloor}`, JSON.stringify(payload));
+  saveEntryToLocalCache(entryDate, targetFloor, payload, flatItems);
 
   if (!navigator.onLine) {
     saveToOfflineQueue(payload);
@@ -2425,17 +2808,42 @@ async function confirmAndSaveEntry() {
   }
 }
 
-async function saveManagerDirectEdits() {
-  if (!currentManager || !currentEntryRecord?.id) return;
-  const flatItems = getFlattenedItems(currentEntryRecord.id);
-  await sb.from('meal_items').delete().eq('entry_id', currentEntryRecord.id);
-  if (flatItems.length) await sb.from('meal_items').insert(flatItems);
-  await sb.from('meal_entries').update({ updated_at: new Date().toISOString() }).eq('id', currentEntryRecord.id);
-  showToast('✅ পরিবর্তনগুলো সংরক্ষণ করা হয়েছে!');
-  await loadDailyEntry(false);
+// ডাটা ভ্যানিশ হওয়া ঠেকাতে নিরাপদ রিপ্লেস ফাংশন (আগে ইনসার্ট নিশ্চিত করে তারপর পুরনো রো মুছবে)
+async function replaceMealItemsSafely(entryId, flatItems) {
+  const { data: oldItems } = await sb.from('meal_items').select('id').eq('entry_id', entryId);
+  const oldIds = (oldItems || []).map(x => x.id);
+
+  if (flatItems.length > 0) {
+    const itemsWithId = flatItems.map(it => ({ ...it, entry_id: entryId }));
+    let { error: insErr } = await sb.from('meal_items').insert(itemsWithId);
+    if (insErr && (insErr.code === '23503' || insErr.message?.includes('meal_items_member_id_fkey'))) {
+      const sanitizedItems = itemsWithId.map(it => ({ ...it, member_id: null }));
+      const retry = await sb.from('meal_items').insert(sanitizedItems);
+      insErr = retry.error;
+    }
+    if (insErr) throw insErr; // নতুন ডাটা সেভ না হলে পুরনো ডাটা কখনোই মুছবে না!
+  }
+
+  if (oldIds.length > 0) {
+    const { error: delErr } = await sb.from('meal_items').delete().in('id', oldIds);
+    if (delErr) throw delErr;
+  }
 }
 
-// ম্যানেজারের জন্য ভুল তারিখ/তলা সংশোধনের ফাংশন
+async function saveManagerDirectEdits() {
+  if (!currentManager || !currentEntryRecord?.id) return;
+  try {
+    const flatItems = getFlattenedItems(currentEntryRecord.id);
+    await replaceMealItemsSafely(currentEntryRecord.id, flatItems);
+    await sb.from('meal_entries').update({ updated_at: new Date().toISOString() }).eq('id', currentEntryRecord.id);
+    saveEntryToLocalCache(currentEntryRecord.entry_date, currentEntryRecord.floor, currentEntryRecord, flatItems);
+    showToast('✅ পরিবর্তনগুলো নিরাপদে সংরক্ষণ করা হয়েছে!');
+    await loadDailyEntry(false);
+  } catch (err) {
+    showToast('সংরক্ষণে সমস্যা হয়েছে (আগের ডাটা নিরাপদ আছে): ' + err.message, true);
+  }
+}
+
 function openMoveDateModal() {
   if (!currentManager || !currentEntryRecord?.id) return;
   $('moveTargetFloor').value = String(currentEntryRecord.floor || currentFloor);
@@ -2466,7 +2874,6 @@ async function executeMoveEntryDate() {
   btn.textContent = 'স্থানান্তর হচ্ছে...';
 
   try {
-    // নতুন তারিখ ও তলায় ইতিমধ্যে কোনো এন্ট্রি আছে কিনা যাচাই করা
     const { data: conflict } = await sb.from('meal_entries')
       .select('id, status')
       .eq('entry_date', newDate)
@@ -2495,6 +2902,7 @@ async function executeMoveEntryDate() {
     if (error) throw error;
 
     localStorage.removeItem(`kn2_pending_draft_${oldDate}_${oldFloor}`);
+    localStorage.removeItem(`${CACHE_ENTRIES_PREFIX}${oldDate}_${oldFloor}`);
     closeMoveDateModal();
 
     $('selectedDate').value = newDate;
@@ -2595,9 +3003,6 @@ async function pushEntryToSupabase(payload) {
       updErr = retry.error;
     }
     if (updErr) throw updErr;
-
-    const { error: delErr } = await sb.from('meal_items').delete().eq('entry_id', entryId);
-    if (delErr) throw delErr;
   } else {
     let { data: inserted, error } = await sb.from('meal_entries').insert({
       entry_date: safeDate,
@@ -2624,36 +3029,31 @@ async function pushEntryToSupabase(payload) {
     entryId = inserted.id;
   }
 
-  const itemsWithId = payload.items.map(it => ({ ...it, entry_id: entryId }));
-  if (itemsWithId.length) {
-    let { error: itemErr } = await sb.from('meal_items').insert(itemsWithId);
-    if (itemErr && (itemErr.code === '23503' || itemErr.message?.includes('meal_items_member_id_fkey'))) {
-      const sanitizedItems = itemsWithId.map(it => ({ ...it, member_id: null }));
-      const retry = await sb.from('meal_items').insert(sanitizedItems);
-      itemErr = retry.error;
-    }
-    if (itemErr) throw itemErr;
-  }
+  // আগে নতুন আইটেম সেভ নিশ্চিত করে তারপর পুরনো আইটেম মুছবে (কখনোই ডাটা ভ্যানিশ হবে না)
+  await replaceMealItemsSafely(entryId, payload.items || []);
 }
 
 async function approveCurrentEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
   const approverName = currentManager.full_name || 'ম্যানেজার';
 
-  const flatItems = getFlattenedItems(currentEntryRecord.id);
-  await sb.from('meal_items').delete().eq('entry_id', currentEntryRecord.id);
-  if (flatItems.length) await sb.from('meal_items').insert(flatItems);
+  try {
+    const flatItems = getFlattenedItems(currentEntryRecord.id);
+    await replaceMealItemsSafely(currentEntryRecord.id, flatItems);
 
-  const { error } = await sb.from('meal_entries').update({
-    status: 'approved',
-    approved_by: approverName,
-    approved_at: new Date().toISOString()
-  }).eq('id', currentEntryRecord.id);
+    const { error } = await sb.from('meal_entries').update({
+      status: 'approved',
+      approved_by: approverName,
+      approved_at: new Date().toISOString()
+    }).eq('id', currentEntryRecord.id);
 
-  if (error) { showToast('অনুমোদন করতে সমস্যা হয়েছে: ' + error.message, true); return; }
+    if (error) throw error;
 
-  triggerFullscreenTickAnimation(`${getFloorOrdinalBn(currentFloor)}-এর (${formatDateBn(currentEntryRecord.entry_date)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
-  await loadDailyEntry(false);
+    triggerFullscreenTickAnimation(`${getFloorOrdinalBn(currentFloor)}-এর (${formatDateBn(currentEntryRecord.entry_date)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
+    await loadDailyEntry(false);
+  } catch (err) {
+    showToast('অনুমোদন করতে সমস্যা হয়েছে: ' + err.message, true);
+  }
 }
 
 async function rejectCurrentEntry() {
@@ -2686,13 +3086,18 @@ async function restoreCurrentEntry() {
 
 async function permanentlyDeleteEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
-  const confirmed = await showConfirmDialog('আপনি কি নিশ্চিত যে এই এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান? এটি আর ফিরিয়ে আনা যাবে না।');
+  const confirmed = await showConfirmDialog('আপনি কি নিশ্চিত যে এই এন্ট্রিটি স্থায়ীভাবে মুছে ফেলতে চান? (ব্যাকআপ লগে কপি সংরক্ষিত থাকবে)');
   if (!confirmed) return;
+
+  const oldDate = normalizeDateStr(currentEntryRecord.entry_date);
+  const oldFloor = Number(currentEntryRecord.floor);
 
   const { error } = await sb.from('meal_entries').delete().eq('id', currentEntryRecord.id);
   if (error) { showToast('মুছে ফেলতে সমস্যা হয়েছে', true); return; }
 
-  showToast('🗑️ এন্ট্রিটি স্থায়ীভাবে মুছে ফেলা হয়েছে।');
+  localStorage.removeItem(`${CACHE_ENTRIES_PREFIX}${oldDate}_${oldFloor}`);
+  localStorage.removeItem(`kn2_pending_draft_${oldDate}_${oldFloor}`);
+  showToast('🗑️ এন্ট্রিটি মুছে ফেলা হয়েছে।');
   await loadDailyEntry(false);
 }
 
@@ -3029,48 +3434,80 @@ function jumpToDateFromCalendar(dateStr) {
 // ==========================================
 // ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট
 // ==========================================
-async function generatePDFFromHTML(htmlMarkup, filename) {
+// ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট (১ পেজে ১ তলার পূর্ণাঙ্গ স্ট্যান্ডার্ড লেআউট)
+// ==========================================
+async function generatePDFFromHTML(htmlMarkup, filename, options = {}) {
   if (!window.jspdf || !window.html2canvas) {
     showToast('পিডিএফ লাইব্রেরি লোড হয়নি, ইন্টারনেট সংযোগ পরীক্ষা করুন', true);
     return;
   }
-  showToast('হাই-কোয়ালিটি পিডিএফ তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
+  showToast('প্রফেশনাল পিডিএফ তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
+
+  const { forceSinglePagePerSection = false } = options;
 
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff;z-index:-1;';
   holder.innerHTML = `
     <style>
+      /* স্ট্যান্ডার্ড বাংলা ফন্ট ও নিচের দিকে ঝুলে যাওয়া রোধের স্টাইল */
+      .pdf-root,
       .pdf-root * {
-        box-sizing: border-box;
-        font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif !important;
-        -webkit-font-smoothing: antialiased;
+        box-sizing: border-box !important;
+        font-family: 'Baloo Da 2', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
+        -webkit-font-smoothing: antialiased !important;
+      }
+      .pdf-page-sheet {
+        width: 794px;
+        min-height: 1122px;
+        padding: 24px 30px 22px 30px;
+        background: #ffffff;
+        color: #0f172a;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
       }
       .pdf-root table {
-        border-collapse: collapse;
-        width: 100%;
+        border-collapse: collapse !important;
+        width: 100% !important;
       }
       .pdf-root table th,
       .pdf-root table td {
         vertical-align: middle !important;
         padding: 0 !important;
-        height: 28px !important;
+        border: 1px solid #cbd5e1 !important;
+        overflow: hidden;
       }
+      /* প্রতিটি সেল ও ফিল্ডের একদম মাঝখানে লেখা রাখার জন্য ক্যালিব্রেটেড কন্টেইনার */
       .pdf-cell {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: block;
         width: 100%;
-        height: 100%;
-        padding: 3px 6px 6px 6px;
-        line-height: 1.15;
+        padding: 0 6px;
+        text-align: center;
+        white-space: nowrap;
       }
       .pdf-cell-left {
-        justify-content: flex-start;
+        text-align: left;
         padding-left: 10px;
       }
       .pdf-cell-right {
-        justify-content: flex-end;
+        text-align: right;
         padding-right: 12px;
+      }
+      .pdf-bn-text {
+        display: inline-block;
+        line-height: 1.05 !important;
+        transform: translateY(-2.5px) !important;
+      }
+      .pdf-bn-num {
+        display: inline-block;
+        line-height: 1 !important;
+        transform: translateY(-2px) !important;
+      }
+      .pdf-pill {
+        display: inline-block;
+        line-height: 1.05 !important;
+        padding: 2px 10px 5px 10px;
+        border-radius: 999px;
       }
     </style>
     <div class="pdf-root">${htmlMarkup}</div>
@@ -3079,18 +3516,8 @@ async function generatePDFFromHTML(htmlMarkup, filename) {
 
   try {
     await document.fonts.ready;
-    await new Promise(r => setTimeout(r, 180));
+    await new Promise(r => setTimeout(r, 220));
 
-    const targetEl = holder.querySelector('.pdf-root');
-    const canvas = await html2canvas(targetEl, {
-      scale: 2.6,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      windowWidth: 794
-    });
-
-    const imgData = canvas.toDataURL('image/jpeg', 0.94);
     const pdf = new window.jspdf.jsPDF({
       orientation: 'p',
       unit: 'mm',
@@ -3100,31 +3527,47 @@ async function generatePDFFromHTML(htmlMarkup, filename) {
 
     const pdfWidth = 210;
     const pageHeight = 297;
-    const imgHeight = (canvas.height * pdfWidth) / canvas.width;
 
-    if (imgHeight <= pageHeight * 1.25) {
+    const sheets = holder.querySelectorAll('.pdf-page-sheet');
+    if (forceSinglePagePerSection && sheets.length > 0) {
+      for (let i = 0; i < sheets.length; i++) {
+        if (i > 0) pdf.addPage();
+        const canvas = await html2canvas(sheets[i], {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          windowWidth: 794
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+        const scaleRatio = Math.min(1, pageHeight / imgHeight);
+        const finalWidth = pdfWidth * scaleRatio;
+        const finalHeight = imgHeight * scaleRatio;
+        const offsetX = (pdfWidth - finalWidth) / 2;
+        pdf.addImage(imgData, 'JPEG', offsetX, 0, finalWidth, finalHeight, undefined, 'SLOW');
+      }
+    } else {
+      const targetEl = holder.querySelector('.pdf-root');
+      const canvas = await html2canvas(targetEl, {
+        scale: 2.5,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        windowWidth: 794
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
       const scaleRatio = Math.min(1, pageHeight / imgHeight);
       const finalWidth = pdfWidth * scaleRatio;
       const finalHeight = imgHeight * scaleRatio;
       const offsetX = (pdfWidth - finalWidth) / 2;
       pdf.addImage(imgData, 'JPEG', offsetX, 0, finalWidth, finalHeight, undefined, 'SLOW');
-    } else {
-      let heightLeft = imgHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight, undefined, 'SLOW');
-      heightLeft -= pageHeight;
-
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight, undefined, 'SLOW');
-        heightLeft -= pageHeight;
-      }
     }
 
     pdf.save(filename);
-    showToast('✅ হাই-কোয়ালিটি পিডিএফ ডাউনলোড সম্পন্ন হয়েছে!');
+    showToast('✅ প্রফেশনাল পিডিএফ ডাউনলোড সম্পন্ন হয়েছে!');
   } catch (e) {
     console.error('PDF Error:', e);
     showToast('পিডিএফ তৈরিতে সমস্যা হয়েছে', true);
@@ -3134,7 +3577,7 @@ async function generatePDFFromHTML(htmlMarkup, filename) {
 }
 
 const PDF_HOSTEL_SVG = `
-  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M3 21h18"/>
     <path d="M5 21V7l7-4 7 4v14"/>
     <path d="M9 21v-4a3 3 0 0 1 6 0v4"/>
@@ -3145,6 +3588,192 @@ const PDF_HOSTEL_SVG = `
   </svg>
 `;
 
+// সারি সংখ্যার ওপর ভিত্তি করে স্বয়ংক্রিয়ভাবে রো-এর উচ্চতা ও ফন্ট সাইজ সমন্বয় করা যাতে ১ পেজে পুরো তলা সুন্দরভাবে ফিট হয়
+function getAdaptivePdfRowMetrics(rowCount) {
+  if (rowCount <= 16) return { rowHeight: 34, fontSize: 13.5 };
+  if (rowCount <= 22) return { rowHeight: 28, fontSize: 12.5 };
+  if (rowCount <= 28) return { rowHeight: 24, fontSize: 12 };
+  if (rowCount <= 34) return { rowHeight: 21, fontSize: 11.5 };
+  return { rowHeight: 19, fontSize: 11 };
+}
+
+// একটি তলার সম্পূর্ণ ১-পেজ স্ট্যান্ডার্ড শীট তৈরি করার হেল্পার
+function buildSingleFloorA4SheetHTML({
+  floorLabel,
+  reportTitle,
+  dateOrMonthLabel,
+  enteredBy,
+  approvedBy,
+  rowsData,
+  totS,
+  totD,
+  totR,
+  extraSubInfo = '',
+  totalColLabel = 'মোট'
+}) {
+  const { rowHeight, fontSize } = getAdaptivePdfRowMetrics(rowsData.length);
+
+  const rowsHtml = rowsData.map((r, idx) => {
+    const sl = idx + 1;
+    const isEven = sl % 2 === 0;
+    return `
+      <tr style="height:${rowHeight}px;background:${isEven ? '#f8fafc' : '#ffffff'};font-size:${fontSize}px">
+        <td><div class="pdf-cell" style="font-weight:700;color:#475569"><span class="pdf-bn-num">${toPdfNum(sl)}</span></div></td>
+        <td><div class="pdf-cell" style="font-weight:800;color:#1e1b4b"><span class="pdf-bn-num">${esc(toBnNum(r.roomNo))}</span></div></td>
+        <td>
+          <div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">
+            <span class="pdf-bn-text">${esc(r.name)}</span>
+            ${r.isGuest ? '<span class="pdf-pill" style="font-size:9.5px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin-left:6px;font-weight:800">অতিথি</span>' : ''}
+          </div>
+        </td>
+        <td><div class="pdf-cell" style="color:${r.sokalColor};font-weight:800"><span class="pdf-bn-num">${r.sokalText}</span></div></td>
+        <td><div class="pdf-cell" style="color:${r.dupurColor};font-weight:800"><span class="pdf-bn-num">${r.dupurText}</span></div></td>
+        <td><div class="pdf-cell" style="color:${r.raatColor};font-weight:800"><span class="pdf-bn-num">${r.raatText}</span></div></td>
+        <td style="background:#eef2ff"><div class="pdf-cell" style="font-weight:800;color:#1e1b4b"><span class="pdf-bn-num">${toPdfNum(r.total)}</span></div></td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div class="pdf-page-sheet">
+      <div>
+        <!-- প্রফেশনাল লেটারহেড ব্যানার -->
+        <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 58%,#312e81 100%);color:#ffffff;padding:14px 20px;border-radius:14px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="display:flex;align-items:center;gap:13px">
+            <div style="width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              ${PDF_HOSTEL_SVG}
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+                <span class="pdf-bn-text" style="font-size:12px;color:#fbbf24;font-weight:800">খলিফার নীড়-২ ছাত্রাবাস</span>
+                <span class="pdf-pill" style="background:#fbbf24;color:#0f172a;font-size:11px;font-weight:800">${floorLabel}</span>
+              </div>
+              <h1 class="pdf-bn-text" style="margin:2px 0;font-size:21px;font-weight:800;color:#ffffff">${reportTitle}</h1>
+              <div style="font-size:12px;color:#e0e7ff;margin-top:2px"><span class="pdf-bn-text">${dateOrMonthLabel}${extraSubInfo ? ` · ${extraSubInfo}` : ''}</span></div>
+            </div>
+          </div>
+
+          <div style="text-align:right;font-size:11.5px;background:rgba(15,23,42,0.58);padding:8px 13px;border-radius:10px;border:1px solid rgba(251,191,36,0.35);min-width:205px">
+            <div style="color:#cbd5e1"><span class="pdf-bn-text">এন্ট্রিকারক: <b style="color:#ffffff">${esc(enteredBy)}</b></span></div>
+            <div style="margin-top:4px;color:#cbd5e1"><span class="pdf-bn-text">অনুমোদনকারী: <b style="color:#fbbf24">${esc(approvedBy)}</b></span></div>
+          </div>
+        </div>
+
+        <!-- ৪টি সারসংক্ষেপ কার্ড (লেখা ও সংখ্যা একদম মাঝখানে) -->
+        <div style="display:flex;gap:10px;margin:12px 0">
+          <div style="flex:1;background:#fffbeb;border:1.5px solid #fcd34d;padding:8px 6px;border-radius:10px;text-align:center">
+            <div class="pdf-bn-text" style="font-size:11.5px;color:#92400e;font-weight:700">সকালের মিল</div>
+            <div class="pdf-bn-num" style="display:block;font-size:21px;font-weight:800;color:#d97706;margin-top:4px">${toPdfNum(totS)}</div>
+          </div>
+          <div style="flex:1;background:#f0f9ff;border:1.5px solid #7dd3fc;padding:8px 6px;border-radius:10px;text-align:center">
+            <div class="pdf-bn-text" style="font-size:11.5px;color:#075985;font-weight:700">দুপুরের মিল</div>
+            <div class="pdf-bn-num" style="display:block;font-size:21px;font-weight:800;color:#0284c7;margin-top:4px">${toPdfNum(totD)}</div>
+          </div>
+          <div style="flex:1;background:#eef2ff;border:1.5px solid #a5b4fc;padding:8px 6px;border-radius:10px;text-align:center">
+            <div class="pdf-bn-text" style="font-size:11.5px;color:#3730a3;font-weight:700">রাতের মিল</div>
+            <div class="pdf-bn-num" style="display:block;font-size:21px;font-weight:800;color:#4f46e5;margin-top:4px">${toPdfNum(totR)}</div>
+          </div>
+          <div style="flex:1;background:#0f172a;color:#ffffff;padding:8px 6px;border-radius:10px;text-align:center;border-bottom:3px solid #fbbf24">
+            <div class="pdf-bn-text" style="font-size:11.5px;color:#c7d2fe;font-weight:700">সর্বমোট মিল</div>
+            <div class="pdf-bn-num" style="display:block;font-size:21px;font-weight:800;color:#fbbf24;margin-top:4px">${toPdfNum(totS + totD + totR)}</div>
+          </div>
+        </div>
+
+        <!-- মূল ডাটা টেবিল -->
+        <table style="border:1.5px solid #64748b">
+          <thead>
+            <tr style="background:#1e1b4b;color:#ffffff;height:34px;font-size:12.5px">
+              <th style="width:48px"><div class="pdf-cell"><span class="pdf-bn-text">ক্রম</span></div></th>
+              <th style="width:74px"><div class="pdf-cell"><span class="pdf-bn-text">রুম নং</span></div></th>
+              <th><div class="pdf-cell pdf-cell-left"><span class="pdf-bn-text">সদস্যের নাম</span></div></th>
+              <th style="width:68px;color:#fde68a"><div class="pdf-cell"><span class="pdf-bn-text">সকাল</span></div></th>
+              <th style="width:68px;color:#bae6fd"><div class="pdf-cell"><span class="pdf-bn-text">দুপুর</span></div></th>
+              <th style="width:68px;color:#c7d2fe"><div class="pdf-cell"><span class="pdf-bn-text">রাত</span></div></th>
+              <th style="width:84px;color:#fbbf24;background:#0f172a"><div class="pdf-cell"><span class="pdf-bn-text">${totalColLabel}</span></div></th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr style="background:#f1f5f9;font-weight:800;height:34px;font-size:13px;border-top:2px solid #1e1b4b">
+              <td colspan="3"><div class="pdf-cell pdf-cell-right" style="color:#0f172a"><span class="pdf-bn-text">${floorLabel}-এর সর্বমোট হিসাব:</span></div></td>
+              <td><div class="pdf-cell" style="color:#d97706"><span class="pdf-bn-num">${toPdfNum(totS)}</span></div></td>
+              <td><div class="pdf-cell" style="color:#0284c7"><span class="pdf-bn-num">${toPdfNum(totD)}</span></div></td>
+              <td><div class="pdf-cell" style="color:#4f46e5"><span class="pdf-bn-num">${toPdfNum(totR)}</span></div></td>
+              <td style="background:#e0e7ff"><div class="pdf-cell" style="color:#1e1b4b;font-size:14.5px"><span class="pdf-bn-num">${toPdfNum(totS + totD + totR)}</span></div></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- বটম স্বাক্ষর ও ফুটার (লেখাগুলো একদম লাইন ও বক্সের মাঝখানে) -->
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-end">
+        <div style="text-align:center">
+          <div style="width:150px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11px;font-weight:700;color:#475569"><span class="pdf-bn-text">এন্ট্রিকারকের স্বাক্ষর</span></div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:#64748b">
+          <div><span class="pdf-bn-text">খলিফার নীড়-২ · বহুতল স্মার্ট ছাত্রাবাস ও মিল ব্যবস্থাপনা</span></div>
+          <div style="font-weight:800;color:#1e1b4b;margin-top:3px">By MOHARAJ</div>
+        </div>
+        <div style="text-align:center">
+          <div style="width:150px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11px;font-weight:700;color:#1e1b4b"><span class="pdf-bn-text">ম্যানেজারের স্বাক্ষর ও সিল</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ১. সকল তলার সমন্বিত পিডিএফ: ১ম, ২য় ও ৩য় তলা প্রতিটি আলাদা ১টি করে পূর্ণ A4 পেজে সুন্দরভাবে তৈরি হবে
+function downloadAllFloorsCombinedPDF() {
+  if (!combinedFloorsReportData) {
+    showToast('পিডিএফ তৈরির জন্য কোনো সমন্বিত তথ্য নেই', true);
+    return;
+  }
+  const { targetDate, floorSections } = combinedFloorsReportData;
+  const formattedDate = formatDateBn(targetDate);
+
+  const activeSections = floorSections.filter(sec => sec.entry && sec.items.length > 0);
+  if (!activeSections.length) {
+    showToast('এই তারিখে কোনো তলার মিল এন্ট্রি নেই', true);
+    return;
+  }
+
+  const allSheetsMarkup = activeSections.map(sec => {
+    const floorLabel = getFloorOrdinalBn(sec.floor);
+    const rowsData = sec.items.map(it => {
+      const sum = (it.sokal ? 1 : 0) + (it.dupur ? 1 : 0) + (it.raat ? 1 : 0);
+      return {
+        roomNo: it.room_no,
+        name: it.member_name,
+        isGuest: !!it.is_guest,
+        sokalText: it.sokal ? '✓' : '০',
+        sokalColor: it.sokal ? '#d97706' : '#94a3b8',
+        dupurText: it.dupur ? '✓' : '০',
+        dupurColor: it.dupur ? '#0284c7' : '#94a3b8',
+        raatText: it.raat ? '✓' : '০',
+        raatColor: it.raat ? '#4f46e5' : '#94a3b8',
+        total: sum
+      };
+    });
+
+    return buildSingleFloorA4SheetHTML({
+      floorLabel,
+      reportTitle: 'দৈনিক মিল বিবরণী',
+      dateOrMonthLabel: `তারিখ: <b style="color:#ffffff">${formattedDate}</b>`,
+      enteredBy: `${sec.entry.entered_by_name} (রুম ${toBnNum(sec.entry.entered_by_room)})`,
+      approvedBy: sec.entry.approved_by || (sec.entry.status === 'approved' ? 'ম্যানেজার' : 'অপেক্ষমাণ'),
+      rowsData,
+      totS: sec.sokal,
+      totD: sec.dupur,
+      totR: sec.raat
+    });
+  }).join('');
+
+  generatePDFFromHTML(allSheetsMarkup, `খলিফার-নীড়-২_সকল-তলা_রিপোর্ট_${targetDate}.pdf`, {
+    forceSinglePagePerSection: true
+  });
+}
+
+// ২. একক তলার দৈনিক পিডিএফ: সম্পূর্ণ ১ পেজে ফিট হবে
 function downloadDailyPDF() {
   if (!activeRooms.length) { showToast('রিপোর্ট তৈরির জন্য কোনো তথ্য নেই', true); return; }
   const dateStr = getSelectedDateSafe();
@@ -3155,113 +3784,48 @@ function downloadDailyPDF() {
     : 'খসড়া এন্ট্রি';
   const approvedBy = currentEntryRecord?.approved_by || 'অপেক্ষমাণ';
 
-  let rowsHtml = '', sl = 1, totS = 0, totD = 0, totR = 0;
+  let totS = 0, totD = 0, totR = 0;
+  const rowsData = [];
+
   activeRooms.forEach(r => {
     r.people.forEach(p => {
       if (p.sokal) totS++;
       if (p.dupur) totD++;
       if (p.raat) totR++;
-      const sum = (p.sokal?1:0) + (p.dupur?1:0) + (p.raat?1:0);
-      const currentSl = sl++;
-      rowsHtml += `
-        <tr style="border-bottom:1px solid #cbd5e1;background:${currentSl%2===0?'#f8fafc':'#ffffff'}">
-          <td><div class="pdf-cell" style="font-weight:700;color:#475569">${toPdfNum(currentSl)}</div></td>
-          <td><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${esc(toBnNum(r.roomNo))}</div></td>
-          <td>
-            <div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">
-              <span>${esc(p.name)}</span>
-              ${p.isGuest ? '<span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:4px;margin-left:6px">অতিথি</span>' : ''}
-            </div>
-          </td>
-          <td><div class="pdf-cell" style="color:${p.sokal ? '#d97706' : '#94a3b8'};font-weight:800;font-size:14px">${p.sokal ? '✓' : '০'}</div></td>
-          <td><div class="pdf-cell" style="color:${p.dupur ? '#0284c7' : '#94a3b8'};font-weight:800;font-size:14px">${p.dupur ? '✓' : '০'}</div></td>
-          <td><div class="pdf-cell" style="color:${p.raat ? '#4f46e5' : '#94a3b8'};font-weight:800;font-size:14px">${p.raat ? '✓' : '০'}</div></td>
-          <td style="background:#eef2ff"><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${toPdfNum(sum)}</div></td>
-        </tr>
-      `;
+      const sum = (p.sokal ? 1 : 0) + (p.dupur ? 1 : 0) + (p.raat ? 1 : 0);
+      rowsData.push({
+        roomNo: r.roomNo,
+        name: p.name,
+        isGuest: !!p.isGuest,
+        sokalText: p.sokal ? '✓' : '০',
+        sokalColor: p.sokal ? '#d97706' : '#94a3b8',
+        dupurText: p.dupur ? '✓' : '০',
+        dupurColor: p.dupur ? '#0284c7' : '#94a3b8',
+        raatText: p.raat ? '✓' : '০',
+        raatColor: p.raat ? '#4f46e5' : '#94a3b8',
+        total: sum
+      });
     });
   });
 
-  const markup = `
-    <div style="padding:24px 32px;color:#0f172a;background:#ffffff">
-      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#ffffff;padding:18px 24px;border-radius:16px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div style="width:50px;height:50px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center">
-            ${PDF_HOSTEL_SVG}
-          </div>
-          <div>
-            <div style="font-size:12px;color:#fbbf24;font-weight:700">খলিফার নীড়-২ ছাত্রাবাস · ${floorLabel}</div>
-            <h1 style="margin:2px 0;font-size:24px;font-weight:800">দৈনিক মিল বিবরণী</h1>
-            <div style="font-size:12px;color:#c7d2fe">তারিখ: <b style="color:#ffffff">${formattedDate}</b></div>
-          </div>
-        </div>
-        <div style="text-align:right;font-size:12px;background:rgba(0,0,0,0.28);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.14)">
-          <div style="color:#cbd5e1">এন্ট্রিকারক: <b style="color:#ffffff">${esc(enteredBy)}</b></div>
-          <div style="margin-top:3px;color:#cbd5e1">অনুমোদনকারী: <b style="color:#fbbf24">${esc(approvedBy)}</b></div>
-        </div>
-      </div>
+  const markup = buildSingleFloorA4SheetHTML({
+    floorLabel,
+    reportTitle: 'দৈনিক মিল বিবরণী',
+    dateOrMonthLabel: `তারিখ: <b style="color:#ffffff">${formattedDate}</b>`,
+    enteredBy,
+    approvedBy,
+    rowsData,
+    totS,
+    totD,
+    totR
+  });
 
-      <div style="display:flex;gap:10px;margin:14px 0">
-        <div style="flex:1;background:#fffbeb;border:1.5px solid #fde68a;padding:7px 8px 10px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#92400e;font-weight:700">সকালের মিল</div>
-          <div style="font-size:22px;font-weight:800;color:#d97706;line-height:1.15;margin-top:2px">${toPdfNum(totS)}</div>
-        </div>
-        <div style="flex:1;background:#f0f9ff;border:1.5px solid #bae6fd;padding:7px 8px 10px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#075985;font-weight:700">দুপুরের মিল</div>
-          <div style="font-size:22px;font-weight:800;color:#0284c7;line-height:1.15;margin-top:2px">${toPdfNum(totD)}</div>
-        </div>
-        <div style="flex:1;background:#eef2ff;border:1.5px solid #c7d2fe;padding:7px 8px 10px;border-radius:12px;text-align:center">
-          <div style="font-size:11px;color:#3730a3;font-weight:700">রাতের মিল</div>
-          <div style="font-size:22px;font-weight:800;color:#4f46e5;line-height:1.15;margin-top:2px">${toPdfNum(totR)}</div>
-        </div>
-        <div style="flex:1;background:#0f172a;color:#ffffff;padding:7px 8px 10px;border-radius:12px;text-align:center;border-bottom:3px solid #fbbf24">
-          <div style="font-size:11px;color:#c7d2fe;font-weight:700">সর্বমোট মিল</div>
-          <div style="font-size:22px;font-weight:800;color:#fbbf24;line-height:1.15;margin-top:2px">${toPdfNum(totS+totD+totR)}</div>
-        </div>
-      </div>
-
-      <table style="font-size:12.5px;border:1.5px solid #94a3b8">
-        <thead>
-          <tr style="background:#1e1b4b;color:#ffffff">
-            <th style="width:50px"><div class="pdf-cell">ক্রম</div></th>
-            <th style="width:75px"><div class="pdf-cell">রুম নং</div></th>
-            <th><div class="pdf-cell pdf-cell-left">সদস্যের নাম</div></th>
-            <th style="width:70px;color:#fde68a"><div class="pdf-cell">সকাল</div></th>
-            <th style="width:70px;color:#bae6fd"><div class="pdf-cell">দুপুর</div></th>
-            <th style="width:70px;color:#c7d2fe"><div class="pdf-cell">রাত</div></th>
-            <th style="width:75px;color:#fbbf24;background:#0f172a"><div class="pdf-cell">মোট</div></th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-        <tfoot>
-          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #1e1b4b">
-            <td colspan="3"><div class="pdf-cell pdf-cell-right" style="color:#0f172a">সর্বমোট হিসাব:</div></td>
-            <td><div class="pdf-cell" style="color:#d97706">${toPdfNum(totS)}</div></td>
-            <td><div class="pdf-cell" style="color:#0284c7">${toPdfNum(totD)}</div></td>
-            <td><div class="pdf-cell" style="color:#4f46e5">${toPdfNum(totR)}</div></td>
-            <td style="background:#e0e7ff"><div class="pdf-cell" style="color:#1e1b4b;font-size:14px">${toPdfNum(totS+totD+totR)}</div></td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px">
-        <div style="text-align:center">
-          <div style="width:145px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#475569">এন্ট্রিকারকের স্বাক্ষর</div>
-        </div>
-        <div style="text-align:center;font-size:11px;color:#64748b">
-          <div>খলিফার নীড়-২ · স্মার্ট ছাত্রাবাস ব্যবস্থাপনা</div>
-          <div style="font-weight:800;color:#1e1b4b;margin-top:2px">By MOHARAJ</div>
-        </div>
-        <div style="text-align:center">
-          <div style="width:145px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#1e1b4b">ম্যানেজারের স্বাক্ষর</div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_দৈনিক-রিপোর্ট_${dateStr}.pdf`);
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_দৈনিক-রিপোর্ট_${dateStr}.pdf`, {
+    forceSinglePagePerSection: true
+  });
 }
 
+// ৩. মাসিক পিডিএফ: সম্পূর্ণ ১ পেজে ফিট হবে
 function downloadMonthlyPDF() {
   if (!monthlyReportData.length) { showToast('মাসিক রিপোর্টের জন্য কোনো তথ্য নেই', true); return; }
   const monthStr = normalizeMonthStr($('reportMonth').value);
@@ -3269,93 +3833,42 @@ function downloadMonthlyPDF() {
   const floorLabel = getFloorOrdinalBn(currentFloor);
   let totS = 0, totD = 0, totR = 0;
 
-  const rowsHtml = monthlyReportData.map((r, i) => {
-    totS += r.sokal; totD += r.dupur; totR += r.raat;
+  const rowsData = monthlyReportData.map(r => {
+    totS += r.sokal;
+    totD += r.dupur;
+    totR += r.raat;
     const sum = r.sokal + r.dupur + r.raat;
-    return `
-      <tr style="border-bottom:1px solid #cbd5e1;background:${i%2===1?'#f8fafc':'#ffffff'}">
-        <td><div class="pdf-cell" style="font-weight:700;color:#475569">${toPdfNum(i+1)}</div></td>
-        <td><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${esc(toBnNum(r.room))}</div></td>
-        <td><div class="pdf-cell pdf-cell-left" style="font-weight:700;color:#0f172a">${esc(r.name)}</div></td>
-        <td><div class="pdf-cell" style="font-weight:700;color:${r.sokal === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.sokal)}</div></td>
-        <td><div class="pdf-cell" style="font-weight:700;color:${r.dupur === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.dupur)}</div></td>
-        <td><div class="pdf-cell" style="font-weight:700;color:${r.raat === 0 ? '#94a3b8' : '#0f172a'}">${toPdfNum(r.raat)}</div></td>
-        <td style="background:#eef2ff"><div class="pdf-cell" style="font-weight:800;color:#1e1b4b">${toPdfNum(sum)}</div></td>
-      </tr>
-    `;
-  }).join('');
+    return {
+      roomNo: r.room,
+      name: r.name,
+      isGuest: !r.isMember,
+      sokalText: toPdfNum(r.sokal),
+      sokalColor: r.sokal === 0 ? '#94a3b8' : '#0f172a',
+      dupurText: toPdfNum(r.dupur),
+      dupurColor: r.dupur === 0 ? '#94a3b8' : '#0f172a',
+      raatText: toPdfNum(r.raat),
+      raatColor: r.raat === 0 ? '#94a3b8' : '#0f172a',
+      total: sum
+    };
+  });
 
-  const markup = `
-    <div style="padding:22px 32px;color:#0f172a;background:#ffffff">
-      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 60%,#312e81 100%);color:#ffffff;padding:16px 22px;border-radius:16px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center">
-            ${PDF_HOSTEL_SVG}
-          </div>
-          <div>
-            <div style="font-size:12px;color:#fbbf24;font-weight:700">খলিফার নীড়-২ ছাত্রাবাস · ${floorLabel}</div>
-            <h1 style="margin:2px 0;font-size:23px;font-weight:800">মাসিক মিল বিবরণী</h1>
-            <div style="font-size:12px;color:#c7d2fe">মাস: <b style="color:#ffffff">${formattedMonth}</b> · প্রকাশিত দিন: <b style="color:#fbbf24">${$('mDaysCount').textContent} দিন</b></div>
-          </div>
-        </div>
-        <div style="text-align:right;background:rgba(0,0,0,0.28);padding:8px 14px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.14)">
-          <div style="font-size:11px;color:#c7d2fe;font-weight:700">সর্বমোট মাসিক মিল</div>
-          <div style="font-size:25px;font-weight:800;color:#fbbf24;line-height:1.15;margin-top:2px">${toPdfNum(totS+totD+totR)}</div>
-        </div>
-      </div>
+  const markup = buildSingleFloorA4SheetHTML({
+    floorLabel,
+    reportTitle: 'মাসিক মিল বিবরণী',
+    dateOrMonthLabel: `মাস: <b style="color:#ffffff">${formattedMonth}</b>`,
+    extraSubInfo: `প্রকাশিত দিন: <b style="color:#fbbf24">${$('mDaysCount').textContent} দিন</b>`,
+    enteredBy: 'সিস্টেম রেকর্ড',
+    approvedBy: currentManager?.full_name || 'ম্যানেজার',
+    rowsData,
+    totS,
+    totD,
+    totR,
+    totalColLabel: 'মাসিক মোট'
+  });
 
-      <div style="display:flex;gap:10px;margin:12px 0">
-        <div style="flex:1;background:#fffbeb;border:1.5px solid #fde68a;padding:6px 8px 9px;border-radius:10px;text-align:center">
-          <span style="font-size:11.5px;color:#92400e;font-weight:700">মোট সকাল: </span>
-          <b style="font-size:15px;color:#d97706">${toPdfNum(totS)}</b>
-        </div>
-        <div style="flex:1;background:#f0f9ff;border:1.5px solid #bae6fd;padding:6px 8px 9px;border-radius:10px;text-align:center">
-          <span style="font-size:11.5px;color:#075985;font-weight:700">মোট দুপুর: </span>
-          <b style="font-size:15px;color:#0284c7">${toPdfNum(totD)}</b>
-        </div>
-        <div style="flex:1;background:#eef2ff;border:1.5px solid #c7d2fe;padding:6px 8px 9px;border-radius:10px;text-align:center">
-          <span style="font-size:11.5px;color:#3730a3;font-weight:700">মোট রাত: </span>
-          <b style="font-size:15px;color:#4f46e5">${toPdfNum(totR)}</b>
-        </div>
-      </div>
-
-      <table style="font-size:12.5px;border:1.5px solid #94a3b8;margin-top:4px">
-        <thead>
-          <tr style="background:#1e1b4b;color:#ffffff">
-            <th style="width:50px"><div class="pdf-cell">ক্রম</div></th>
-            <th style="width:75px"><div class="pdf-cell">রুম নং</div></th>
-            <th><div class="pdf-cell pdf-cell-left">সদস্যের নাম</div></th>
-            <th style="width:70px;color:#fde68a"><div class="pdf-cell">সকাল</div></th>
-            <th style="width:70px;color:#bae6fd"><div class="pdf-cell">দুপুর</div></th>
-            <th style="width:70px;color:#c7d2fe"><div class="pdf-cell">রাত</div></th>
-            <th style="width:90px;color:#fbbf24;background:#0f172a"><div class="pdf-cell">মাসিক মোট</div></th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-        <tfoot>
-          <tr style="background:#f1f5f9;font-weight:800;border-top:2px solid #1e1b4b">
-            <td colspan="3"><div class="pdf-cell pdf-cell-right" style="color:#0f172a">সর্বমোট হিসাব:</div></td>
-            <td><div class="pdf-cell" style="color:#d97706">${toPdfNum(totS)}</div></td>
-            <td><div class="pdf-cell" style="color:#0284c7">${toPdfNum(totD)}</div></td>
-            <td><div class="pdf-cell" style="color:#4f46e5">${toPdfNum(totR)}</div></td>
-            <td style="background:#e0e7ff"><div class="pdf-cell" style="color:#1e1b4b;font-size:14px">${toPdfNum(totS+totD+totR)}</div></td>
-          </tr>
-        </tfoot>
-      </table>
-
-      <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px">
-        <div style="font-size:11px;color:#64748b">
-          <div>খলিফার নীড়-২ · যাচাইকৃত মাসিক মিল বিবরণী</div>
-          <div style="font-weight:800;color:#1e1b4b;margin-top:2px">By MOHARAJ</div>
-        </div>
-        <div style="text-align:center">
-          <div style="width:165px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11.5px;font-weight:700;color:#1e1b4b">ম্যানেজারের স্বাক্ষর ও সিল</div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_মাসিক-রিপোর্ট_${monthStr}.pdf`);
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_মাসিক-রিপোর্ট_${monthStr}.pdf`, {
+    forceSinglePagePerSection: true
+  });
 }
 </script>
 </body>
