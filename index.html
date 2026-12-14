@@ -1041,6 +1041,50 @@ function buildAllFloorsShareUrl(dateStr, filterMode = 'all') {
   return `${baseUrl}?all_floors_date=${encodeURIComponent(safeDate)}&scope=${encodeURIComponent(filterMode)}`;
 }
 
+// ==========================================
+// ডুপ্লিকেট রুম/সদস্য স্বয়ংক্রিয়ভাবে একীভূত (Deduplicate) করার হেল্পার
+// ==========================================
+function deduplicateMealItems(items) {
+  const map = new Map();
+  let hadDuplicates = false;
+
+  (items || []).forEach(it => {
+    const cleanRoom = toEnNum(it.room_no).trim();
+    const cleanName = String(it.member_name || '').trim().replace(/\s+/g, ' ');
+    const isGuest = !!it.is_guest;
+
+    // নিয়মিত সদস্যদের ক্ষেত্রে রুম + নাম অনুযায়ী ইউনিক কী, অতিথির ক্ষেত্রে কেবল হুবহু মিল থাকলে মার্জ
+    const key = isGuest
+      ? `guest_${cleanRoom}_${cleanName}`
+      : `member_${cleanRoom}_${cleanName}`;
+
+    if (!map.has(key)) {
+      map.set(key, {
+        ...it,
+        room_no: cleanRoom,
+        member_name: cleanName || 'অতিরিক্ত',
+        sokal: !!it.sokal,
+        dupur: !!it.dupur,
+        raat: !!it.raat,
+        is_guest: isGuest
+      });
+    } else {
+      hadDuplicates = true;
+      const existing = map.get(key);
+      // যদি কোনো একটিতে মিল চালু থাকে তবে সেটি সংরক্ষণ করা হবে
+      existing.sokal = !!(existing.sokal || it.sokal);
+      existing.dupur = !!(existing.dupur || it.dupur);
+      existing.raat = !!(existing.raat || it.raat);
+      if (!existing.member_id && it.member_id) existing.member_id = it.member_id;
+    }
+  });
+
+  return {
+    items: Array.from(map.values()),
+    hadDuplicates
+  };
+}
+
 function showConfirmDialog(message) {
   return new Promise(resolve => {
     const modal = $('confirmDialogModal');
@@ -1139,7 +1183,6 @@ async function initializeStandardApp() {
         }
       }
     } catch (e) {
-      // নেটওয়ার্ক সাময়িকভাবে না থাকলেও লোকাল সেশন অক্ষত রাখা হবে
       console.warn('Session check skipped due to network:', e);
     }
   }
@@ -1210,8 +1253,8 @@ async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
       if (!entry) {
         return { floor: floorNum, entry: null, items: [], sokal: 0, dupur: 0, raat: 0 };
       }
-      const floorItems = (allItems || [])
-        .filter(it => it.entry_id === entry.id)
+      const rawFloorItems = (allItems || []).filter(it => it.entry_id === entry.id);
+      const floorItems = deduplicateMealItems(rawFloorItems).items
         .sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
 
       let fS = 0, fD = 0, fR = 0;
@@ -1387,7 +1430,6 @@ function generateAllFloorsShareLink() {
   $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`;
   $('allFloorsGeneratedBox').classList.remove('hidden');
 
-  // ব্যাকগ্রাউন্ডে ডাটাবেসেও লগ সেভ করে রাখা হচ্ছে (নিরাপদভাবে)
   if (navigator.onLine) {
     sb.from('manager_share_links').insert({
       share_token: generateRandomApprovalToken(),
@@ -1435,7 +1477,8 @@ async function renderMagicReviewPage(token) {
 
     if (itemsErr) throw itemsErr;
 
-    const sortedItems = (items || []).sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
+    const deduped = deduplicateMealItems(items || []);
+    const sortedItems = deduped.items.sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
     let totS = 0, totD = 0, totR = 0;
     sortedItems.forEach(it => {
       if (it.sokal) totS++;
@@ -2130,21 +2173,36 @@ function onDateChange() {
 }
 
 // ==========================================
-// ৫. সদস্য ডিরেক্টরি
+// ৫. সদস্য ডিরেক্টরি (ডুপ্লিকেট ফিল্টারসহ)
 // ==========================================
+function deduplicateMembersList(membersArray) {
+  const seen = new Set();
+  const uniqueList = [];
+  (membersArray || []).forEach(m => {
+    const cleanRoom = toEnNum(m.room_no).trim();
+    const cleanName = String(m.name || '').trim().replace(/\s+/g, ' ');
+    const key = `${Number(m.floor)}_${cleanRoom}_${cleanName}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueList.push({ ...m, room_no: cleanRoom, name: cleanName });
+    }
+  });
+  return uniqueList;
+}
+
 async function loadMembers() {
   try {
     if (navigator.onLine) {
       const { data, error } = await sb.from('members').select('*').eq('is_active', true).order('room_no', { ascending: true });
       if (!error && data && data.length > 0) {
-        allMembers = data.map(m => ({ ...m, room_no: toEnNum(m.room_no).trim() }));
+        allMembers = deduplicateMembersList(data);
         localStorage.setItem(CACHE_MEMBERS_KEY, JSON.stringify(allMembers));
         return;
       }
     }
   } catch (e) { console.warn('ক্যাশ করা সদস্য তালিকা ব্যবহৃত হচ্ছে'); }
   const cached = JSON.parse(localStorage.getItem(CACHE_MEMBERS_KEY) || '[]');
-  allMembers = cached.map(m => ({ ...m, room_no: toEnNum(m.room_no).trim() }));
+  allMembers = deduplicateMembersList(cached);
 }
 
 function openAddMemberModal() {
@@ -2164,14 +2222,20 @@ async function saveNewMember() {
   if (!currentManager) { showToast('অনুমতি নেই! আগে ম্যানেজার লগইন করুন।', true); return; }
   const floor = parseInt($('newMemberFloor').value, 10);
   const room_no = toEnNum($('newMemberRoom').value).trim();
-  const name = $('newMemberName').value.trim();
+  const name = $('newMemberName').value.trim().replace(/\s+/g, ' ');
 
   if (!room_no || !name) { showToast('রুম নম্বর এবং সদস্যের নাম লিখুন', true); return; }
+
+  const duplicateExists = allMembers.some(m => Number(m.floor) === floor && toEnNum(m.room_no).trim() === room_no && m.name === name);
+  if (duplicateExists) {
+    showToast('এই রুমে এই নামের সদস্য ইতিমধ্যেই যুক্ত আছেন!', true);
+    return;
+  }
 
   const { data, error } = await sb.from('members').insert({ floor, room_no, name }).select().single();
   if (error) { showToast('সদস্য সংরক্ষণে সমস্যা হয়েছে: ' + error.message, true); return; }
 
-  allMembers.push({ ...data, room_no: toEnNum(data.room_no).trim() });
+  allMembers = deduplicateMembersList([...allMembers, data]);
   localStorage.setItem(CACHE_MEMBERS_KEY, JSON.stringify(allMembers));
   closeMemberModal();
   renderMembersDirectory();
@@ -2230,13 +2294,14 @@ function renderMembersDirectory() {
 }
 
 // ==========================================
-// ৬. দৈনিক মিল এন্ট্রি ও লোডিং (ডাটা ভ্যানিশ ও রেস-কন্ডিশন সম্পূর্ণ সুরক্ষিত)
+// ৬. দৈনিক মিল এন্ট্রি ও লোডিং (ডুপ্লিকেট স্বয়ংক্রিয়ভাবে পরিষ্কারসহ)
 // ==========================================
 function saveEntryToLocalCache(date, floor, entryObj, itemsList) {
   try {
+    const cleanItems = deduplicateMealItems(itemsList).items;
     localStorage.setItem(`${CACHE_ENTRIES_PREFIX}${date}_${floor}`, JSON.stringify({
       entry: entryObj,
-      items: itemsList,
+      items: cleanItems,
       cachedAt: Date.now()
     }));
   } catch (_e) {}
@@ -2257,7 +2322,7 @@ async function loadDailyEntry(useStagger = true) {
   const date = getSelectedDateSafe();
   const targetFloor = Number(currentFloor);
 
-  // ১. প্রথমে অফলাইন কিউ চেক করা (অসিঙ্কড ডাটা যেন কখনোই হারিয়ে না যায়)
+  // ১. প্রথমে অফলাইন কিউ চেক করা
   const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
   const offlineItem = queue.find(q => normalizeDateStr(q.entry_date) === date && Number(q.floor) === targetFloor);
 
@@ -2270,7 +2335,7 @@ async function loadDailyEntry(useStagger = true) {
       entered_by_room: offlineItem.entered_by_room,
       entered_by_name: offlineItem.entered_by_name
     };
-    groupItemsIntoRooms(offlineItem.items);
+    groupItemsIntoRooms(deduplicateMealItems(offlineItem.items).items);
     renderEntryStatus();
     renderDailyRooms(useStagger);
     return;
@@ -2294,12 +2359,17 @@ async function loadDailyEntry(useStagger = true) {
         if (itemErr) throw itemErr;
 
         currentEntryRecord = entry;
-        const safeItems = items || [];
+        const { items: safeItems, hadDuplicates } = deduplicateMealItems(items || []);
+
+        // যদি ডাটাবেসে আগে থেকে ডুপ্লিকেট থেকে থাকে এবং ম্যানেজার লগইন থাকেন, তবে ডাটাবেস থেকেও ডুপ্লিকেট ক্লিন করে দেওয়া হবে
+        if (hadDuplicates && currentManager && entry.id) {
+          replaceMealItemsSafely(entry.id, safeItems).catch(() => {});
+        }
+
         saveEntryToLocalCache(date, targetFloor, entry, safeItems);
         groupItemsIntoRooms(safeItems);
         loadedFromServer = true;
       } else {
-        // সাধারণ ইউজারের ক্ষেত্রে পেন্ডিং ড্রাফট চেক করা
         const localPending = JSON.parse(localStorage.getItem(`kn2_pending_draft_${date}_${targetFloor}`) || 'null');
         if (localPending && !currentManager) {
           const { data: serverPending } = await sb.from('meal_entries')
@@ -2311,7 +2381,7 @@ async function loadDailyEntry(useStagger = true) {
           if (reqId !== loadRequestCounter) return;
           if (serverPending) {
             currentEntryRecord = serverPending;
-            groupItemsIntoRooms(localPending.items || []);
+            groupItemsIntoRooms(deduplicateMealItems(localPending.items || []).items);
             loadedFromServer = true;
           }
         }
@@ -2324,11 +2394,10 @@ async function loadDailyEntry(useStagger = true) {
   if (reqId !== loadRequestCounter) return;
 
   if (!loadedFromServer) {
-    // নেটওয়ার্ক সাময়িকভাবে না থাকলে লোকাল ব্যাকআপ ক্যাশ থেকে ডাটা রিস্টোর করা (হঠাৎ ভ্যানিশ রোধ)
     const cachedSnapshot = readEntryFromLocalCache(date, targetFloor);
     if (!navigator.onLine && cachedSnapshot && cachedSnapshot.entry) {
       currentEntryRecord = cachedSnapshot.entry;
-      groupItemsIntoRooms(cachedSnapshot.items || []);
+      groupItemsIntoRooms(deduplicateMealItems(cachedSnapshot.items || []).items);
     } else {
       currentEntryRecord = null;
       prepareFloorMembersList();
@@ -2341,7 +2410,7 @@ async function loadDailyEntry(useStagger = true) {
 }
 
 function prepareFloorMembersList() {
-  const floorMembers = allMembers.filter(m => Number(m.floor) === Number(currentFloor));
+  const floorMembers = deduplicateMembersList(allMembers.filter(m => Number(m.floor) === Number(currentFloor)));
   const uniqueRoomNos = [...new Set(floorMembers.map(m => toEnNum(m.room_no).trim()))]
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
@@ -2366,8 +2435,9 @@ function loadFloorAllRoomsStaggered() {
 }
 
 function groupItemsIntoRooms(items) {
+  const cleanItems = deduplicateMealItems(items).items;
   const map = new Map();
-  items.forEach(it => {
+  cleanItems.forEach(it => {
     const cleanRoomNo = toEnNum(it.room_no).trim();
     if (!map.has(cleanRoomNo)) {
       map.set(cleanRoomNo, { id: gid(), roomNo: cleanRoomNo, people: [] });
@@ -2587,7 +2657,9 @@ function onRoomNumberInput(roomId, val) {
   const cleanRoomNo = toEnNum(val).trim();
   room.roomNo = cleanRoomNo;
 
-  const matched = allMembers.filter(m => Number(m.floor) === Number(currentFloor) && toEnNum(m.room_no).trim() === cleanRoomNo);
+  const matched = deduplicateMembersList(
+    allMembers.filter(m => Number(m.floor) === Number(currentFloor) && toEnNum(m.room_no).trim() === cleanRoomNo)
+  );
   const guests = room.people.filter(p => p.isGuest);
   room.people = [
     ...matched.map(m => ({ pid: gid(), sid: m.id, name: m.name, sokal: false, dupur: false, raat: false, isGuest: false })),
@@ -2720,7 +2792,7 @@ function selectDutyName(name) {
 
 function getFlattenedItems(entryId = null) {
   const validMemberIds = new Set(allMembers.map(m => m.id));
-  const flatItems = [];
+  const rawFlatItems = [];
   activeRooms.forEach(r => {
     const cleanRoomNo = toEnNum(r.roomNo).trim();
     if (!cleanRoomNo) return;
@@ -2732,17 +2804,20 @@ function getFlattenedItems(entryId = null) {
       const obj = {
         member_id: safeMemberId,
         room_no: cleanRoomNo,
-        member_name: (p.name || '').trim() || 'অতিরিক্ত',
+        member_name: (p.name || '').trim().replace(/\s+/g, ' ') || 'অতিরিক্ত',
         sokal: !!p.sokal,
         dupur: !!p.dupur,
         raat: !!p.raat,
         is_guest: !!p.isGuest
       };
       if (entryId) obj.entry_id = entryId;
-      flatItems.push(obj);
+      rawFlatItems.push(obj);
     });
   });
-  return flatItems;
+
+  // সংরক্ষণের পূর্বেই ডুপ্লিকেট রুম/সদস্য একীভূত করে নেওয়া হচ্ছে
+  const deduped = deduplicateMealItems(rawFlatItems).items;
+  return entryId ? deduped.map(it => ({ ...it, entry_id: entryId })) : deduped;
 }
 
 async function confirmAndSaveEntry() {
@@ -2808,20 +2883,21 @@ async function confirmAndSaveEntry() {
   }
 }
 
-// ডাটা ভ্যানিশ হওয়া ঠেকাতে নিরাপদ রিপ্লেস ফাংশন (আগে ইনসার্ট নিশ্চিত করে তারপর পুরনো রো মুছবে)
+// ডাটা ভ্যানিশ হওয়া ও ডুপ্লিকেট ঠেকাতে নিরাপদ রিপ্লেস ফাংশন
 async function replaceMealItemsSafely(entryId, flatItems) {
+  const cleanFlatItems = deduplicateMealItems(flatItems).items;
   const { data: oldItems } = await sb.from('meal_items').select('id').eq('entry_id', entryId);
   const oldIds = (oldItems || []).map(x => x.id);
 
-  if (flatItems.length > 0) {
-    const itemsWithId = flatItems.map(it => ({ ...it, entry_id: entryId }));
+  if (cleanFlatItems.length > 0) {
+    const itemsWithId = cleanFlatItems.map(it => ({ ...it, entry_id: entryId }));
     let { error: insErr } = await sb.from('meal_items').insert(itemsWithId);
     if (insErr && (insErr.code === '23503' || insErr.message?.includes('meal_items_member_id_fkey'))) {
       const sanitizedItems = itemsWithId.map(it => ({ ...it, member_id: null }));
       const retry = await sb.from('meal_items').insert(sanitizedItems);
       insErr = retry.error;
     }
-    if (insErr) throw insErr; // নতুন ডাটা সেভ না হলে পুরনো ডাটা কখনোই মুছবে না!
+    if (insErr) throw insErr;
   }
 
   if (oldIds.length > 0) {
@@ -2923,7 +2999,7 @@ function saveToOfflineQueue(payload) {
   const safeFloor = Number(payload.floor);
   let queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
   queue = queue.filter(q => !(normalizeDateStr(q.entry_date) === safeDate && Number(q.floor) === safeFloor));
-  queue.push({ ...payload, entry_date: safeDate, floor: safeFloor });
+  queue.push({ ...payload, entry_date: safeDate, floor: safeFloor, items: deduplicateMealItems(payload.items).items });
   localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
   checkOfflineQueueBadge();
 }
@@ -2944,7 +3020,8 @@ async function syncOfflineQueue(showFeedback = false) {
       await pushEntryToSupabase({
         ...item,
         entry_date: normalizeDateStr(item.entry_date),
-        floor: Number(item.floor)
+        floor: Number(item.floor),
+        items: deduplicateMealItems(item.items).items
       });
       syncedCount++;
     } catch (e) {
@@ -3029,7 +3106,6 @@ async function pushEntryToSupabase(payload) {
     entryId = inserted.id;
   }
 
-  // আগে নতুন আইটেম সেভ নিশ্চিত করে তারপর পুরনো আইটেম মুছবে (কখনোই ডাটা ভ্যানিশ হবে না)
   await replaceMealItemsSafely(entryId, payload.items || []);
 }
 
@@ -3296,18 +3372,32 @@ async function loadMonthlyReport() {
   const entryIds = entries.map(e => e.id);
   const { data: items } = await sb.from('meal_items').select('*').in('entry_id', entryIds);
 
+  // একই তারিখের একই এন্ট্রিতে কোনো ডুপ্লিকেট থাকলে তা বাদ দিয়ে গণনা করা হবে
+  const itemsByEntry = new Map();
+  (items || []).forEach(it => {
+    if (!itemsByEntry.has(it.entry_id)) itemsByEntry.set(it.entry_id, []);
+    itemsByEntry.get(it.entry_id).push(it);
+  });
+
+  const cleanAllMonthlyItems = [];
+  itemsByEntry.forEach(entryItems => {
+    cleanAllMonthlyItems.push(...deduplicateMealItems(entryItems).items);
+  });
+
   const memberMap = new Map();
   allMembers.filter(m => Number(m.floor) === Number(currentFloor)).forEach(m => {
     const cleanRoom = toEnNum(m.room_no).trim();
-    memberMap.set(`${cleanRoom}_${m.name}`, { room: cleanRoom, name: m.name, sokal: 0, dupur: 0, raat: 0, isMember: true });
+    const cleanName = String(m.name || '').trim().replace(/\s+/g, ' ');
+    memberMap.set(`${cleanRoom}_${cleanName}`, { room: cleanRoom, name: cleanName, sokal: 0, dupur: 0, raat: 0, isMember: true });
   });
 
   let totS = 0, totD = 0, totR = 0;
-  (items || []).forEach(it => {
+  cleanAllMonthlyItems.forEach(it => {
     const cleanRoom = toEnNum(it.room_no).trim();
-    const key = `${cleanRoom}_${it.member_name}`;
+    const cleanName = String(it.member_name || '').trim().replace(/\s+/g, ' ');
+    const key = `${cleanRoom}_${cleanName}`;
     if (!memberMap.has(key)) {
-      memberMap.set(key, { room: cleanRoom, name: it.member_name, sokal: 0, dupur: 0, raat: 0, isMember: false });
+      memberMap.set(key, { room: cleanRoom, name: cleanName, sokal: 0, dupur: 0, raat: 0, isMember: false });
     }
     const rec = memberMap.get(key);
     if (it.sokal) { rec.sokal++; totS++; }
@@ -3432,8 +3522,6 @@ function jumpToDateFromCalendar(dateStr) {
 }
 
 // ==========================================
-// ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট
-// ==========================================
 // ১১. প্রিমিয়াম বাংলা পিডিএফ এক্সপোর্ট (১ পেজে ১ তলার পূর্ণাঙ্গ স্ট্যান্ডার্ড লেআউট)
 // ==========================================
 async function generatePDFFromHTML(htmlMarkup, filename, options = {}) {
@@ -3449,7 +3537,6 @@ async function generatePDFFromHTML(htmlMarkup, filename, options = {}) {
   holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#ffffff;z-index:-1;';
   holder.innerHTML = `
     <style>
-      /* স্ট্যান্ডার্ড বাংলা ফন্ট ও নিচের দিকে ঝুলে যাওয়া রোধের স্টাইল */
       .pdf-root,
       .pdf-root * {
         box-sizing: border-box !important;
@@ -3477,7 +3564,6 @@ async function generatePDFFromHTML(htmlMarkup, filename, options = {}) {
         border: 1px solid #cbd5e1 !important;
         overflow: hidden;
       }
-      /* প্রতিটি সেল ও ফিল্ডের একদম মাঝখানে লেখা রাখার জন্য ক্যালিব্রেটেড কন্টেইনার */
       .pdf-cell {
         display: block;
         width: 100%;
@@ -3588,7 +3674,6 @@ const PDF_HOSTEL_SVG = `
   </svg>
 `;
 
-// সারি সংখ্যার ওপর ভিত্তি করে স্বয়ংক্রিয়ভাবে রো-এর উচ্চতা ও ফন্ট সাইজ সমন্বয় করা যাতে ১ পেজে পুরো তলা সুন্দরভাবে ফিট হয়
 function getAdaptivePdfRowMetrics(rowCount) {
   if (rowCount <= 16) return { rowHeight: 34, fontSize: 13.5 };
   if (rowCount <= 22) return { rowHeight: 28, fontSize: 12.5 };
@@ -3597,7 +3682,6 @@ function getAdaptivePdfRowMetrics(rowCount) {
   return { rowHeight: 19, fontSize: 11 };
 }
 
-// একটি তলার সম্পূর্ণ ১-পেজ স্ট্যান্ডার্ড শীট তৈরি করার হেল্পার
 function buildSingleFloorA4SheetHTML({
   floorLabel,
   reportTitle,
@@ -3637,7 +3721,6 @@ function buildSingleFloorA4SheetHTML({
   return `
     <div class="pdf-page-sheet">
       <div>
-        <!-- প্রফেশনাল লেটারহেড ব্যানার -->
         <div style="background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 58%,#312e81 100%);color:#ffffff;padding:14px 20px;border-radius:14px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;align-items:center;gap:12px">
           <div style="display:flex;align-items:center;gap:13px">
             <div style="width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,0.08);border:2px solid #fbbf24;display:flex;align-items:center;justify-content:center;flex-shrink:0">
@@ -3659,7 +3742,6 @@ function buildSingleFloorA4SheetHTML({
           </div>
         </div>
 
-        <!-- ৪টি সারসংক্ষেপ কার্ড (লেখা ও সংখ্যা একদম মাঝখানে) -->
         <div style="display:flex;gap:10px;margin:12px 0">
           <div style="flex:1;background:#fffbeb;border:1.5px solid #fcd34d;padding:8px 6px;border-radius:10px;text-align:center">
             <div class="pdf-bn-text" style="font-size:11.5px;color:#92400e;font-weight:700">সকালের মিল</div>
@@ -3679,7 +3761,6 @@ function buildSingleFloorA4SheetHTML({
           </div>
         </div>
 
-        <!-- মূল ডাটা টেবিল -->
         <table style="border:1.5px solid #64748b">
           <thead>
             <tr style="background:#1e1b4b;color:#ffffff;height:34px;font-size:12.5px">
@@ -3705,7 +3786,6 @@ function buildSingleFloorA4SheetHTML({
         </table>
       </div>
 
-      <!-- বটম স্বাক্ষর ও ফুটার (লেখাগুলো একদম লাইন ও বক্সের মাঝখানে) -->
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-end">
         <div style="text-align:center">
           <div style="width:150px;border-top:1.5px dashed #64748b;padding-top:5px;font-size:11px;font-weight:700;color:#475569"><span class="pdf-bn-text">এন্ট্রিকারকের স্বাক্ষর</span></div>
@@ -3722,7 +3802,6 @@ function buildSingleFloorA4SheetHTML({
   `;
 }
 
-// ১. সকল তলার সমন্বিত পিডিএফ: ১ম, ২য় ও ৩য় তলা প্রতিটি আলাদা ১টি করে পূর্ণ A4 পেজে সুন্দরভাবে তৈরি হবে
 function downloadAllFloorsCombinedPDF() {
   if (!combinedFloorsReportData) {
     showToast('পিডিএফ তৈরির জন্য কোনো সমন্বিত তথ্য নেই', true);
@@ -3773,7 +3852,6 @@ function downloadAllFloorsCombinedPDF() {
   });
 }
 
-// ২. একক তলার দৈনিক পিডিএফ: সম্পূর্ণ ১ পেজে ফিট হবে
 function downloadDailyPDF() {
   if (!activeRooms.length) { showToast('রিপোর্ট তৈরির জন্য কোনো তথ্য নেই', true); return; }
   const dateStr = getSelectedDateSafe();
@@ -3825,7 +3903,6 @@ function downloadDailyPDF() {
   });
 }
 
-// ৩. মাসিক পিডিএফ: সম্পূর্ণ ১ পেজে ফিট হবে
 function downloadMonthlyPDF() {
   if (!monthlyReportData.length) { showToast('মাসিক রিপোর্টের জন্য কোনো তথ্য নেই', true); return; }
   const monthStr = normalizeMonthStr($('reportMonth').value);
