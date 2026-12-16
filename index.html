@@ -450,15 +450,15 @@
         <p class="text-xs text-slate-500 mt-0.5">সকল তলার সমন্বিত শেয়ার লিংক তৈরি, অপেক্ষমাণ মিল এন্ট্রি অনুমোদন, ভুল তারিখ সংশোধন এবং আর্কাইভ নিয়ন্ত্রণ করুন।</p>
       </div>
 
-      <!-- নতুন ফিচার: তারিখ নির্বাচন করে ১ম, ২য় ও ৩য় তলার সকল এন্ট্রির শেয়ার লিংক তৈরি -->
+      <!-- তারিখ নির্বাচন করে ১ম, ২য় ও ৩য় তলার সকল এন্ট্রির শেয়ার লিংক তৈরি -->
       <div class="bg-gradient-to-br from-indigo-950 via-brand-primary to-slate-900 text-white p-5 rounded-3xl border-2 border-brand-gold/60 card-elevated space-y-4 shadow-xl">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <span class="inline-block bg-brand-gold/20 border border-brand-gold/40 text-brand-gold text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1">
-              ✨হোস্টেল শেয়ার লিংক জেনারেট
+              ✨ হোস্টেল শেয়ার লিংক জেনারেট
             </span>
             <h3 class="font-display font-extrabold text-lg sm:text-xl text-white">সকল তলার (১ম, ২য় ও ৩য় তলা) সমন্বিত মিল লিংক তৈরি</h3>
-            <p class="text-xs text-indigo-200 mt-0.5">নির্দিষ্ট তারিখ নির্বাচন করে লিংক তৈরি করলে ওই তারিখের ১ম, ২য় ও ৩য় তলার সকল এন্ট্রি একসাথে দেখাবে।</p>
+            <p class="text-xs text-indigo-200 mt-0.5">১ম, ২য় ও ৩য় তলা অনুমোদন হওয়ার পর স্বয়ংক্রিয়ভাবে পপআপ আসবে, অথবা এখান থেকে যেকোনো তারিখের লিংক তৈরি করে মেসেঞ্জার গ্রুপে পাঠাতে পারবেন।</p>
           </div>
         </div>
 
@@ -470,12 +470,12 @@
           <div class="w-full sm:w-48">
             <label class="block text-xs font-bold text-indigo-200 mb-1.5">কোন এন্ট্রি দেখাবে?</label>
             <select id="allFloorsShareFilterInput" class="w-full bg-white text-slate-900 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-0 outline-none shadow">
-              <option value="all">সব এন্ট্রি (অনুমোদিত + অপেক্ষমাণ)</option>
               <option value="approved">শুধুমাত্র অনুমোদিত এন্ট্রি</option>
+              <option value="all">সব এন্ট্রি (অনুমোদিত + অপেক্ষমাণ)</option>
             </select>
           </div>
           <button onclick="generateAllFloorsShareLink()" class="bg-brand-gold hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition shrink-0 flex items-center justify-center gap-1.5">
-            <span>🔗 লিংক তৈরি করুন</span>
+            <span>🔗 লিংক ও পপআপ খুলুন</span>
           </button>
         </div>
 
@@ -483,12 +483,15 @@
         <div id="allFloorsGeneratedBox" class="hidden bg-slate-950/60 border border-brand-gold/40 p-3.5 rounded-2xl space-y-3 animate-card">
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text" id="allFloorsShareLinkOutput" readonly class="flex-1 bg-white/10 text-brand-gold text-xs font-mono px-3 py-2 rounded-xl border border-white/15 outline-none select-all">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <button onclick="copyAllFloorsShareLink()" class="flex-1 sm:flex-none bg-white hover:bg-slate-200 text-slate-900 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
                 📋 কপি করুন
               </button>
+              <button onclick="shareAllFloorsToMessengerGroup()" class="flex-1 sm:flex-none bg-[#0084FF] hover:bg-[#0073e6] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
+                💬 Messenger গ্রুপ
+              </button>
               <a id="allFloorsPreviewBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
-                👁️ প্রিভিউ দেখুন
+                👁️ প্রিভিউ
               </a>
               <a id="allFloorsWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
                 💬 WhatsApp
@@ -536,6 +539,65 @@
     </footer>
   </div>
 
+  <!-- নতুন পপআপ মডাল: ১ম, ২য় ও ৩য় তলা সব অনুমোদনের পর স্বয়ংক্রিয় সমন্বিত লিংক ও বিস্তারিত মেসেজ শেয়ার পপআপ -->
+  <div id="allFloorsApprovedShareModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[110] hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-card my-auto">
+      <div class="glass-header p-5 text-white text-center relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl mb-2 shadow-lg">
+          🎉
+        </div>
+        <span class="text-[11px] font-bold tracking-wider text-brand-gold uppercase">১ম, ২য় ও ৩য় তলা সব অনুমোদিত</span>
+        <h3 class="font-display font-extrabold text-xl sm:text-2xl mt-0.5">সকল তলার সমন্বিত মিল লিংক প্রস্তুত!</h3>
+        <p id="allFloorsModalDateSubtitle" class="text-xs text-indigo-100 mt-1"></p>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <!-- শেয়ার করার পূর্ণাঙ্গ প্রিভিউ বক্স (লিংকে ক্লিক করার পূর্বেই সকাল-দুপুর-রাত বিস্তারিত দেখাবে) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">📋 মেসেজ প্রিভিউ (লিংকে ক্লিক করার পূর্বেই সকল মিল দেখাবে):</label>
+            <button type="button" onclick="copyAllFloorsFullMessage()" class="text-[11px] font-extrabold text-brand-primary bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
+              📋 সম্পূর্ণ মেসেজ কপি
+            </button>
+          </div>
+          <textarea id="allFloorsSharePreviewText" readonly rows="10" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs font-sans text-slate-800 leading-relaxed outline-none resize-none select-all"></textarea>
+        </div>
+
+        <!-- সরাসরি লিংক কপি বক্স -->
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">🔗 সরাসরি রিপোর্ট লিংক:</label>
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 p-2 rounded-xl">
+            <input type="text" id="allFloorsModalLinkInput" readonly class="w-full bg-transparent text-xs font-mono text-slate-700 outline-none select-all">
+            <button type="button" onclick="copyAllFloorsModalLinkOnly()" class="bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
+              কপি
+            </button>
+          </div>
+        </div>
+
+        <!-- শেয়ার বাটনসমূহ: FB Messenger গ্রুপ সহ -->
+        <div class="space-y-2.5 pt-1">
+          <button type="button" onclick="shareAllFloorsToMessengerGroup()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-blue-500/30 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57l-2.88 4.57c-.46.73-1.45.92-2.15.4l-2.32-1.74a.56.56 0 0 0-.68 0l-3.13 2.38c-.42.32-.97-.18-.69-.63l2.88-4.57c.46-.73 1.45-.92 2.15-.4l2.32 1.74c.2.15.48.15.68 0l3.13-2.38c.42-.32.97.18.69.63z"/></svg>
+            <span>💬 কপি করে FB Messenger গ্রুপে পাঠান</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <a id="allFloorsModalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>📱 WhatsApp শেয়ার</span>
+            </a>
+            <button type="button" onclick="shareAllFloorsViaSystemSheet()" class="py-3 px-3 rounded-2xl bg-brand-primary hover:bg-brand-dark text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>📤 অন্যান্য অ্যাপে শেয়ার</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeAllFloorsApprovedShareModal()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition">
+          বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- মডাল: এন্ট্রির তারিখ ও তলা স্থানান্তর (ম্যানেজারের জন্য) -->
   <div id="moveDateModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-card">
@@ -570,7 +632,7 @@
     </div>
   </div>
 
-  <!-- মাল্টি-প্ল্যাটফর্ম তাৎক্ষণিক শেয়ার পপআপ মডাল -->
+  <!-- মাল্টি-প্ল্যাটফর্ম তাৎক্ষণিক শেয়ার পপআপ মডাল (একক তলা সাবমিটের পর) -->
   <div id="whatsappShareModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 animate-card">
       <div class="glass-header p-6 text-white text-center relative">
@@ -858,6 +920,9 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   realtime: { params: { eventsPerSecond: 20 } }
 });
 
+// নির্দিষ্ট FB Messenger গ্রুপ লিংক
+const FB_MESSENGER_GROUP_URL = 'https://www.facebook.com/messages/t/28656733040639051';
+
 let currentFloor = 3;
 let currentTab = 'daily';
 let currentManager = null;
@@ -874,8 +939,11 @@ let isSyncingQueue = false;
 let lastSyncFingerprint = '';
 let loadRequestCounter = 0;
 
-// সকল তলার সমন্বিত ভিউয়ের ডাটা সংরক্ষণের জন্য
+// সকল তলার সমন্বিত ভিউ ও শেয়ার স্টেট
 let combinedFloorsReportData = null;
+let pendingAllFloorsSharePopupData = null;
+let latestAllFloorsFullMessage = '';
+let latestAllFloorsShareUrl = '';
 
 const OFFLINE_QUEUE_KEY = 'kn2_offline_meal_queue_v4';
 const CACHE_MEMBERS_KEY = 'kn2_cached_members_v4';
@@ -1035,7 +1103,7 @@ function buildMagicApprovalUrl(token) {
   return `${baseUrl}?approve_token=${encodeURIComponent(token)}`;
 }
 
-function buildAllFloorsShareUrl(dateStr, filterMode = 'all') {
+function buildAllFloorsShareUrl(dateStr, filterMode = 'approved') {
   const baseUrl = window.location.href.split('?')[0].split('#')[0];
   const safeDate = normalizeDateStr(dateStr);
   return `${baseUrl}?all_floors_date=${encodeURIComponent(safeDate)}&scope=${encodeURIComponent(filterMode)}`;
@@ -1053,7 +1121,6 @@ function deduplicateMealItems(items) {
     const cleanName = String(it.member_name || '').trim().replace(/\s+/g, ' ');
     const isGuest = !!it.is_guest;
 
-    // নিয়মিত সদস্যদের ক্ষেত্রে রুম + নাম অনুযায়ী ইউনিক কী, অতিথির ক্ষেত্রে কেবল হুবহু মিল থাকলে মার্জ
     const key = isGuest
       ? `guest_${cleanRoom}_${cleanName}`
       : `member_${cleanRoom}_${cleanName}`;
@@ -1071,7 +1138,6 @@ function deduplicateMealItems(items) {
     } else {
       hadDuplicates = true;
       const existing = map.get(key);
-      // যদি কোনো একটিতে মিল চালু থাকে তবে সেটি সংরক্ষণ করা হবে
       existing.sokal = !!(existing.sokal || it.sokal);
       existing.dupur = !!(existing.dupur || it.dupur);
       existing.raat = !!(existing.raat || it.raat);
@@ -1206,29 +1272,207 @@ function exitMagicReviewMode() {
 }
 
 // ==========================================
-// ২.১ সকল তলার (১ম, ২য়, ৩য় তলা) সমন্বিত পেজ রেন্ডারার
+// ২.১ ১ম, ২য় ও ৩য় তলা সব অনুমোদিত কিনা যাচাই ও স্বয়ংক্রিয় পপআপ ট্রিগার
+// ==========================================
+async function fetchCombinedFloorsSummary(targetDate, scope = 'approved') {
+  const safeDate = normalizeDateStr(targetDate);
+  let query = sb.from('meal_entries')
+    .select('*')
+    .eq('entry_date', safeDate)
+    .in('floor', [1, 2, 3])
+    .neq('status', 'rejected')
+    .order('floor', { ascending: true });
+
+  if (scope === 'approved') {
+    query = query.eq('status', 'approved');
+  }
+
+  const { data: entries, error } = await query;
+  if (error) throw error;
+
+  const validEntries = entries || [];
+  if (!validEntries.length) return null;
+
+  const entryIds = validEntries.map(e => e.id);
+  const { data: allItems, error: itemsErr } = await sb.from('meal_items')
+    .select('*')
+    .in('entry_id', entryIds);
+
+  if (itemsErr) throw itemsErr;
+
+  let grandSokal = 0, grandDupur = 0, grandRaat = 0;
+  const floorSections = [1, 2, 3].map(floorNum => {
+    const entry = validEntries.find(e => Number(e.floor) === floorNum);
+    if (!entry) {
+      return { floor: floorNum, entry: null, items: [], sokal: 0, dupur: 0, raat: 0 };
+    }
+    const rawFloorItems = (allItems || []).filter(it => it.entry_id === entry.id);
+    const floorItems = deduplicateMealItems(rawFloorItems).items
+      .sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
+
+    let fS = 0, fD = 0, fR = 0;
+    floorItems.forEach(it => {
+      if (it.sokal) fS++;
+      if (it.dupur) fD++;
+      if (it.raat) fR++;
+    });
+
+    grandSokal += fS;
+    grandDupur += fD;
+    grandRaat += fR;
+
+    return { floor: floorNum, entry, items: floorItems, sokal: fS, dupur: fD, raat: fR };
+  });
+
+  const allThreeApproved = [1, 2, 3].every(fNum => {
+    const sec = floorSections.find(s => s.floor === fNum);
+    return sec && sec.entry && sec.entry.status === 'approved';
+  });
+
+  return {
+    targetDate: safeDate,
+    scope,
+    floorSections,
+    grandSokal,
+    grandDupur,
+    grandRaat,
+    allThreeApproved
+  };
+}
+
+function buildAllFloorsShareMessageText(summaryData) {
+  const { targetDate, scope, floorSections, grandSokal, grandDupur, grandRaat } = summaryData;
+  const shareUrl = buildAllFloorsShareUrl(targetDate, scope);
+  const formattedDate = formatDateBn(targetDate);
+
+  const lines = [
+    `🏢 *খলিফার নীড়-২ ছাত্রাবাস · দৈনিক মিল তালিকা*`,
+    `📅 তারিখ: *${formattedDate}*`,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    `📊 *সর্বমোট মিল (১ম + ২য় + ৩য় তলা):*`,
+    `🌅 সকাল: *${toBnNum(grandSokal)}* | ☀️ দুপুর: *${toBnNum(grandDupur)}* | 🌙 রাত: *${toBnNum(grandRaat)}*`,
+    `🍽️ সর্বমোট: *${toBnNum(grandSokal + grandDupur + grandRaat)}* টি`,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    ``
+  ];
+
+  floorSections.forEach(sec => {
+    const floorLabel = getFloorOrdinalBn(sec.floor);
+    if (!sec.entry) {
+      lines.push(`🔹 *${floorLabel}:* এন্ট্রি নেই`);
+      lines.push(``);
+      return;
+    }
+
+    lines.push(`🔹 *${floorLabel}* (সকাল: ${toBnNum(sec.sokal)}, দুপুর: ${toBnNum(sec.dupur)}, রাত: ${toBnNum(sec.raat)} | মোট: ${toBnNum(sec.sokal + sec.dupur + sec.raat)})`);
+
+    const activeMealPeople = sec.items.filter(it => it.sokal || it.dupur || it.raat);
+    if (!activeMealPeople.length) {
+      lines.push(`   • কোনো মিল চালু নেই`);
+    } else {
+      activeMealPeople.forEach(it => {
+        const meals = [];
+        if (it.sokal) meals.push('সকাল');
+        if (it.dupur) meals.push('দুপুর');
+        if (it.raat) meals.push('রাত');
+        const guestTag = it.is_guest ? ' (অতিরিক্ত)' : '';
+        lines.push(`   • রুম ${toBnNum(it.room_no)} - ${it.member_name}${guestTag}: ${meals.join(', ')}`);
+      });
+    }
+    lines.push(``);
+  });
+
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+  lines.push(`📌 *তারিখ দিয়ে নিজের মিল চেক করুন:*`);
+  lines.push(shareUrl);
+
+  return { messageText: lines.join('\n'), shareUrl };
+}
+
+function openAllFloorsApprovedShareModal(summaryData) {
+  const { messageText, shareUrl } = buildAllFloorsShareMessageText(summaryData);
+  latestAllFloorsFullMessage = messageText;
+  latestAllFloorsShareUrl = shareUrl;
+
+  $('allFloorsModalDateSubtitle').textContent = `📅 তারিখ: ${formatDateBn(summaryData.targetDate)} · ১ম, ২য় ও ৩য় তলা সম্পূর্ণ`;
+  $('allFloorsSharePreviewText').value = messageText;
+  $('allFloorsModalLinkInput').value = shareUrl;
+  $('allFloorsModalWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(messageText)}`;
+
+  $('allFloorsApprovedShareModal').classList.replace('hidden', 'flex');
+}
+
+function closeAllFloorsApprovedShareModal() {
+  $('allFloorsApprovedShareModal').classList.replace('flex', 'hidden');
+}
+
+function copyAllFloorsFullMessage() {
+  if (!latestAllFloorsFullMessage) return;
+  copyTextHelper(latestAllFloorsFullMessage);
+  showToast('📋 সকাল-দুপুর-রাত বিস্তারিতসহ সম্পূর্ণ মেসেজ কপি হয়েছে!');
+}
+
+function copyAllFloorsModalLinkOnly() {
+  if (!latestAllFloorsShareUrl) return;
+  copyTextHelper(latestAllFloorsShareUrl);
+  showToast('🔗 রিপোর্ট লিংক কপি হয়েছে!');
+}
+
+function shareAllFloorsToMessengerGroup() {
+  const textToCopy = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '';
+  if (textToCopy) {
+    copyTextHelper(textToCopy);
+  }
+  showToast('📋 সম্পূর্ণ মিল তালিকা ও লিংক কপি হয়েছে! এখন Messenger গ্রুপে পেস্ট (Paste) করে পাঠান');
+  window.open(FB_MESSENGER_GROUP_URL, '_blank', 'noopener,noreferrer');
+}
+
+async function shareAllFloorsViaSystemSheet() {
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'খলিফার নীড়-২ · সকল তলার মিল তালিকা',
+        text: latestAllFloorsFullMessage,
+        url: latestAllFloorsShareUrl
+      });
+      return;
+    } catch (_e) {}
+  }
+  copyAllFloorsFullMessage();
+}
+
+// ১ম, ২য় ও ৩য় তলা সব অনুমোদিত হয়েছে কিনা চেক করা
+async function checkAndTriggerAllFloorsPopup(targetDate) {
+  try {
+    const safeDate = normalizeDateStr(targetDate);
+    const summaryData = await fetchCombinedFloorsSummary(safeDate, 'approved');
+    if (summaryData && summaryData.allThreeApproved) {
+      // টিক অ্যানিমেশন ওভারলে খোলা থাকলে সেটি বন্ধ হওয়ার সাথে সাথে পপআপ দেখানোর জন্য কিউতে রাখা
+      const tickOverlay = $('fullscreenTickOverlay');
+      if (tickOverlay && !tickOverlay.classList.contains('hidden')) {
+        pendingAllFloorsSharePopupData = summaryData;
+      } else {
+        openAllFloorsApprovedShareModal(summaryData);
+      }
+      return true;
+    }
+  } catch (e) {
+    console.warn('All floors approval check skipped:', e);
+  }
+  return false;
+}
+
+// ==========================================
+// ২.২ সকল তলার (১ম, ২য়, ৩য় তলা) সমন্বিত পেজ রেন্ডারার
 // ==========================================
 async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
   const container = $('allFloorsReportContent');
   $('allFloorsHeaderTitle').textContent = `📅 ${formatDateBn(targetDate)} · সকল তলার মিল তালিকা`;
 
   try {
-    let query = sb.from('meal_entries')
-      .select('*')
-      .eq('entry_date', targetDate)
-      .in('floor', [1, 2, 3])
-      .neq('status', 'rejected')
-      .order('floor', { ascending: true });
+    const summaryData = await fetchCombinedFloorsSummary(targetDate, scope);
 
-    if (scope === 'approved') {
-      query = query.eq('status', 'approved');
-    }
-
-    const { data: entries, error } = await query;
-    if (error) throw error;
-
-    const validEntries = entries || [];
-    if (!validEntries.length) {
+    if (!summaryData) {
       container.innerHTML = `
         <div class="bg-white rounded-3xl p-8 text-center shadow-md border border-slate-200 space-y-3">
           <div class="text-4xl">📭</div>
@@ -1240,45 +1484,8 @@ async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
       return;
     }
 
-    const entryIds = validEntries.map(e => e.id);
-    const { data: allItems, error: itemsErr } = await sb.from('meal_items')
-      .select('*')
-      .in('entry_id', entryIds);
-
-    if (itemsErr) throw itemsErr;
-
-    let grandSokal = 0, grandDupur = 0, grandRaat = 0;
-    const floorSections = [1, 2, 3].map(floorNum => {
-      const entry = validEntries.find(e => Number(e.floor) === floorNum);
-      if (!entry) {
-        return { floor: floorNum, entry: null, items: [], sokal: 0, dupur: 0, raat: 0 };
-      }
-      const rawFloorItems = (allItems || []).filter(it => it.entry_id === entry.id);
-      const floorItems = deduplicateMealItems(rawFloorItems).items
-        .sort((a, b) => toEnNum(a.room_no).localeCompare(toEnNum(b.room_no), undefined, { numeric: true }));
-
-      let fS = 0, fD = 0, fR = 0;
-      floorItems.forEach(it => {
-        if (it.sokal) fS++;
-        if (it.dupur) fD++;
-        if (it.raat) fR++;
-      });
-
-      grandSokal += fS;
-      grandDupur += fD;
-      grandRaat += fR;
-
-      return { floor: floorNum, entry, items: floorItems, sokal: fS, dupur: fD, raat: fR };
-    });
-
-    combinedFloorsReportData = {
-      targetDate,
-      scope,
-      floorSections,
-      grandSokal,
-      grandDupur,
-      grandRaat
-    };
+    const { floorSections, grandSokal, grandDupur, grandRaat } = summaryData;
+    combinedFloorsReportData = summaryData;
 
     $('downloadAllFloorsPdfBtn').classList.remove('hidden');
 
@@ -1346,7 +1553,7 @@ async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
                   এন্ট্রি: <b class="text-slate-800">${esc(sec.entry.entered_by_name)}</b> (রুম ${esc(toBnNum(sec.entry.entered_by_room))})
                 </p>
               </div>
-              <div class="flex items-center gap-2 text-xs font-extrabold">
+              <div class="flex items-center gap-2 text-xs font-extrabold flex-wrap">
                 <span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg">সকাল: ${toBnNum(sec.sokal)}</span>
                 <span class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-lg">দুপুর: ${toBnNum(sec.dupur)}</span>
                 <span class="bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-lg">রাত: ${toBnNum(sec.raat)}</span>
@@ -1401,7 +1608,7 @@ async function renderAllFloorsCombinedPage(targetDate, scope = 'all') {
   }
 }
 
-function generateAllFloorsShareLink() {
+async function generateAllFloorsShareLink() {
   if (!currentManager) {
     showToast('🔒 শুধুমাত্র ম্যানেজার এই লিংক তৈরি করতে পারবেন!', true);
     return;
@@ -1412,22 +1619,31 @@ function generateAllFloorsShareLink() {
     return;
   }
   const safeDate = normalizeDateStr(rawDate);
-  const scope = $('allFloorsShareFilterInput').value || 'all';
+  const scope = $('allFloorsShareFilterInput').value || 'approved';
   const generatedUrl = buildAllFloorsShareUrl(safeDate, scope);
 
   $('allFloorsShareLinkOutput').value = generatedUrl;
   $('allFloorsPreviewBtn').href = generatedUrl;
 
-  const waMsg = [
-    `*খলিফার নীড়-২ ছাত্রাবাস | সকল তলার মিল তালিকা*`,
-    `📅 তারিখ: *${formatDateBn(safeDate)}*`,
-    `🏢 তলা: *১ম, ২য় ও ৩য় তলা (সমন্বিত)*`,
-    ``,
-    `সম্পূর্ণ তালিকা দেখতে নিচের লিংকে ক্লিক করুন:`,
-    generatedUrl
-  ].join('\n');
+  try {
+    const summaryData = await fetchCombinedFloorsSummary(safeDate, scope);
+    if (summaryData) {
+      const { messageText } = buildAllFloorsShareMessageText(summaryData);
+      latestAllFloorsFullMessage = messageText;
+      latestAllFloorsShareUrl = generatedUrl;
+      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(messageText)}`;
+      openAllFloorsApprovedShareModal(summaryData);
+    } else {
+      const fallbackMsg = `খলিফার নীড়-২ ছাত্রাবাস · তারিখ: ${formatDateBn(safeDate)}\nতারিখ দিয়ে নিজের মিল চেক করুন:\n${generatedUrl}`;
+      latestAllFloorsFullMessage = fallbackMsg;
+      latestAllFloorsShareUrl = generatedUrl;
+      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(fallbackMsg)}`;
+      showToast('এই তারিখে এখনো কোনো মিল এন্ট্রি পাওয়া যায়নি, তবে লিংক তৈরি হয়েছে।');
+    }
+  } catch (e) {
+    console.warn(e);
+  }
 
-  $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`;
   $('allFloorsGeneratedBox').classList.remove('hidden');
 
   if (navigator.onLine) {
@@ -1437,15 +1653,13 @@ function generateAllFloorsShareLink() {
       created_by: currentManager.full_name || 'Manager'
     }).then(() => {}).catch(() => {});
   }
-
-  showToast(`✅ ${formatDateBn(safeDate)} তারিখের সকল তলার সমন্বিত লিংক তৈরি হয়েছে!`);
 }
 
 function copyAllFloorsShareLink() {
-  const input = $('allFloorsShareLinkOutput');
-  if (!input || !input.value) return;
-  copyTextHelper(input.value);
-  showToast('📋 সকল তলার সমন্বিত লিংক কপি হয়েছে!');
+  const toCopy = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value;
+  if (!toCopy) return;
+  copyTextHelper(toCopy);
+  showToast('📋 সকল তলার মিল বিবরণী ও লিংক কপি হয়েছে!');
 }
 
 async function renderMagicReviewPage(token) {
@@ -1667,6 +1881,7 @@ async function executeMagicLinkAction(token, action, entryDate, floor) {
 
     if (action === 'approve') {
       triggerFullscreenTickAnimation(`${getFloorOrdinalBn(floor)}-এর (${formatDateBn(entryDate)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
+      await checkAndTriggerAllFloorsPopup(entryDate);
     } else {
       showToast('🚫 এন্ট্রিটি বাতিল করা হয়েছে এবং লিংকটি লক হয়ে গেছে।');
     }
@@ -1711,6 +1926,13 @@ function dismissTickOverlay() {
   const overlay = $('fullscreenTickOverlay');
   overlay.classList.add('hidden');
   overlay.classList.remove('flex');
+
+  // যদি ১ম, ২য় ও ৩য় তলা সব অনুমোদিত হয়ে থাকে তবে সাথে সাথে সমন্বিত শেয়ার পপআপ দেখাবে
+  if (pendingAllFloorsSharePopupData) {
+    const dataToOpen = pendingAllFloorsSharePopupData;
+    pendingAllFloorsSharePopupData = null;
+    openAllFloorsApprovedShareModal(dataToOpen);
+  }
 }
 
 let latestShareText = '';
@@ -1767,7 +1989,7 @@ function shareViaPlatform(platform) {
   copyTextHelper(latestShareText || latestShareUrl);
   if (platform === 'messenger') {
     showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Messenger-এ পেস্ট করে পাঠান');
-    window.open('https://m.me/', '_blank', 'noopener,noreferrer');
+    window.open(FB_MESSENGER_GROUP_URL, '_blank', 'noopener,noreferrer');
   } else if (platform === 'instagram') {
     showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Instagram DM-এ পেস্ট করে পাঠান');
     window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
@@ -2322,7 +2544,6 @@ async function loadDailyEntry(useStagger = true) {
   const date = getSelectedDateSafe();
   const targetFloor = Number(currentFloor);
 
-  // ১. প্রথমে অফলাইন কিউ চেক করা
   const queue = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
   const offlineItem = queue.find(q => normalizeDateStr(q.entry_date) === date && Number(q.floor) === targetFloor);
 
@@ -2361,7 +2582,6 @@ async function loadDailyEntry(useStagger = true) {
         currentEntryRecord = entry;
         const { items: safeItems, hadDuplicates } = deduplicateMealItems(items || []);
 
-        // যদি ডাটাবেসে আগে থেকে ডুপ্লিকেট থেকে থাকে এবং ম্যানেজার লগইন থাকেন, তবে ডাটাবেস থেকেও ডুপ্লিকেট ক্লিন করে দেওয়া হবে
         if (hadDuplicates && currentManager && entry.id) {
           replaceMealItemsSafely(entry.id, safeItems).catch(() => {});
         }
@@ -2815,7 +3035,6 @@ function getFlattenedItems(entryId = null) {
     });
   });
 
-  // সংরক্ষণের পূর্বেই ডুপ্লিকেট রুম/সদস্য একীভূত করে নেওয়া হচ্ছে
   const deduped = deduplicateMealItems(rawFlatItems).items;
   return entryId ? deduped.map(it => ({ ...it, entry_id: entryId })) : deduped;
 }
@@ -2883,7 +3102,6 @@ async function confirmAndSaveEntry() {
   }
 }
 
-// ডাটা ভ্যানিশ হওয়া ও ডুপ্লিকেট ঠেকাতে নিরাপদ রিপ্লেস ফাংশন
 async function replaceMealItemsSafely(entryId, flatItems) {
   const cleanFlatItems = deduplicateMealItems(flatItems).items;
   const { data: oldItems } = await sb.from('meal_items').select('id').eq('entry_id', entryId);
@@ -3112,6 +3330,7 @@ async function pushEntryToSupabase(payload) {
 async function approveCurrentEntry() {
   if (!currentManager || !currentEntryRecord?.id) return;
   const approverName = currentManager.full_name || 'ম্যানেজার';
+  const entryDate = normalizeDateStr(currentEntryRecord.entry_date);
 
   try {
     const flatItems = getFlattenedItems(currentEntryRecord.id);
@@ -3125,8 +3344,11 @@ async function approveCurrentEntry() {
 
     if (error) throw error;
 
-    triggerFullscreenTickAnimation(`${getFloorOrdinalBn(currentFloor)}-এর (${formatDateBn(currentEntryRecord.entry_date)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
+    triggerFullscreenTickAnimation(`${getFloorOrdinalBn(currentFloor)}-এর (${formatDateBn(entryDate)}) মিলের হিসাব সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!`);
     await loadDailyEntry(false);
+
+    // ১ম, ২য় ও ৩য় তলা সব অনুমোদিত হয়ে গেলে স্বয়ংক্রিয়ভাবে শেয়ার পপআপ দেখাবে
+    await checkAndTriggerAllFloorsPopup(entryDate);
   } catch (err) {
     showToast('অনুমোদন করতে সমস্যা হয়েছে: ' + err.message, true);
   }
@@ -3213,7 +3435,7 @@ async function loadManagerControlPanel() {
         </div>
         <div class="flex items-center gap-2">
           <button onclick="openEntryFromManager('${normalizeDateStr(e.entry_date)}', ${Number(e.floor)})" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 rounded-lg">👁️ দেখুন / তারিখ ঠিক করুন</button>
-          <button onclick="quickApproveById('${e.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">✅ অনুমোদন</button>
+          <button onclick="quickApproveById('${e.id}', '${normalizeDateStr(e.entry_date)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">✅ অনুমোদন</button>
           <button onclick="quickRejectById('${e.id}')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-lg">🚫 বাতিল</button>
         </div>
       </div>
@@ -3309,11 +3531,15 @@ async function openEntryFromManager(dateStr, floor) {
   await loadDailyEntry(false);
 }
 
-async function quickApproveById(id) {
+async function quickApproveById(id, entryDate) {
   const approverName = currentManager?.full_name || 'ম্যানেজার';
   await sb.from('meal_entries').update({ status: 'approved', approved_by: approverName, approved_at: new Date().toISOString() }).eq('id', id);
   triggerFullscreenTickAnimation('মিল এন্ট্রিটি সফলভাবে অনুমোদন ও প্রকাশ করা হয়েছে!');
-  loadManagerControlPanel();
+  await loadManagerControlPanel();
+
+  if (entryDate) {
+    await checkAndTriggerAllFloorsPopup(entryDate);
+  }
 }
 
 async function quickRejectById(id) {
@@ -3372,7 +3598,6 @@ async function loadMonthlyReport() {
   const entryIds = entries.map(e => e.id);
   const { data: items } = await sb.from('meal_items').select('*').in('entry_id', entryIds);
 
-  // একই তারিখের একই এন্ট্রিতে কোনো ডুপ্লিকেট থাকলে তা বাদ দিয়ে গণনা করা হবে
   const itemsByEntry = new Map();
   (items || []).forEach(it => {
     if (!itemsByEntry.has(it.entry_id)) itemsByEntry.set(it.entry_id, []);
@@ -3898,52 +4123,52 @@ function downloadDailyPDF() {
     totR
   });
 
-  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_দৈনিক-রিপোর্ট_${dateStr}.pdf`, {
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_দৈনিক-মিল_${dateStr}.pdf`, {
     forceSinglePagePerSection: true
   });
 }
 
 function downloadMonthlyPDF() {
-  if (!monthlyReportData.length) { showToast('মাসিক রিপোর্টের জন্য কোনো তথ্য নেই', true); return; }
+  if (!monthlyReportData.length) { showToast('পিডিএফ তৈরির জন্য এই মাসে কোনো অনুমোদিত তথ্য নেই', true); return; }
   const monthStr = normalizeMonthStr($('reportMonth').value);
   const formattedMonth = formatMonthBn(monthStr);
   const floorLabel = getFloorOrdinalBn(currentFloor);
-  let totS = 0, totD = 0, totR = 0;
+  const daysCount = $('mDaysCount').textContent;
 
+  let totS = 0, totD = 0, totR = 0;
   const rowsData = monthlyReportData.map(r => {
     totS += r.sokal;
     totD += r.dupur;
     totR += r.raat;
-    const sum = r.sokal + r.dupur + r.raat;
     return {
       roomNo: r.room,
       name: r.name,
-      isGuest: !r.isMember,
+      isGuest: false,
       sokalText: toPdfNum(r.sokal),
-      sokalColor: r.sokal === 0 ? '#94a3b8' : '#0f172a',
+      sokalColor: '#475569',
       dupurText: toPdfNum(r.dupur),
-      dupurColor: r.dupur === 0 ? '#94a3b8' : '#0f172a',
+      dupurColor: '#475569',
       raatText: toPdfNum(r.raat),
-      raatColor: r.raat === 0 ? '#94a3b8' : '#0f172a',
-      total: sum
+      raatColor: '#475569',
+      total: r.sokal + r.dupur + r.raat
     };
   });
 
   const markup = buildSingleFloorA4SheetHTML({
     floorLabel,
-    reportTitle: 'মাসিক মিল বিবরণী',
+    reportTitle: 'মাসিক মিল সারসংক্ষেপ রিপোর্ট',
     dateOrMonthLabel: `মাস: <b style="color:#ffffff">${formattedMonth}</b>`,
-    extraSubInfo: `প্রকাশিত দিন: <b style="color:#fbbf24">${$('mDaysCount').textContent} দিন</b>`,
+    extraSubInfo: `মোট প্রকাশিত দিন: <b style="color:#fbbf24">${daysCount} দিন</b>`,
     enteredBy: 'সিস্টেম রেকর্ড',
-    approvedBy: currentManager?.full_name || 'ম্যানেজার',
+    approvedBy: currentManager?.full_name || 'ম্যানেজার কর্তৃপক্ষ',
     rowsData,
     totS,
     totD,
     totR,
-    totalColLabel: 'মাসিক মোট'
+    totalColLabel: 'মোট মিল'
   });
 
-  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_মাসিক-রিপোর্ট_${monthStr}.pdf`, {
+  generatePDFFromHTML(markup, `খলিফার-নীড়-২_${floorLabel}_মাসিক-মিল_${monthStr}.pdf`, {
     forceSinglePagePerSection: true
   });
 }
