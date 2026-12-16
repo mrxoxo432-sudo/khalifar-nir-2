@@ -479,24 +479,43 @@
           </button>
         </div>
 
-        <!-- জেনারেট হওয়া লিংক বক্স -->
-        <div id="allFloorsGeneratedBox" class="hidden bg-slate-950/60 border border-brand-gold/40 p-3.5 rounded-2xl space-y-3 animate-card">
+        <!-- জেনারেট হওয়া লিংক ও তাৎক্ষণিক মেসেজ প্রিভিউ বক্স (ম্যানেজার একাউন্ট থেকে যেকোনো সময় শেয়ারের জন্য) -->
+        <div id="allFloorsGeneratedBox" class="hidden bg-slate-950/65 border border-brand-gold/40 p-4 rounded-2xl space-y-3.5 animate-card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-brand-gold flex items-center gap-1.5">
+              <span>📋 সকল তলার পূর্ণাঙ্গ মিল তালিকা ও শেয়ার প্রিভিউ</span>
+              <span id="panelPreviewDateBadge" class="bg-white/10 text-indigo-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            </span>
+            <button type="button" onclick="copyAllFloorsFullMessage()" class="bg-brand-gold hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-3 py-1.5 rounded-lg shadow transition">
+              📋 সম্পূর্ণ মেসেজ + লিংক কপি করুন
+            </button>
+          </div>
+
+          <!-- পপআপের মতোই সম্পূর্ণ সকাল-দুপুর-রাত বিস্তারিত মেসেজ প্রিভিউ -->
+          <textarea id="panelAllFloorsMessagePreview" readonly rows="9" class="w-full bg-slate-900/90 text-slate-100 text-xs font-sans leading-relaxed p-3.5 rounded-xl border border-white/15 outline-none resize-y select-all"></textarea>
+
+          <!-- সরাসরি রিপোর্ট লিংক -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text" id="allFloorsShareLinkOutput" readonly class="flex-1 bg-white/10 text-brand-gold text-xs font-mono px-3 py-2 rounded-xl border border-white/15 outline-none select-all">
-            <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="copyAllFloorsShareLink()" class="flex-1 sm:flex-none bg-white hover:bg-slate-200 text-slate-900 text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
-                📋 কপি করুন
-              </button>
-              <button onclick="shareAllFloorsToMessengerGroup()" class="flex-1 sm:flex-none bg-[#0084FF] hover:bg-[#0073e6] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition">
-                💬 Messenger গ্রুপ
-              </button>
-              <a id="allFloorsPreviewBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
-                👁️ প্রিভিউ
-              </a>
-              <a id="allFloorsWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition text-center">
-                💬 WhatsApp
-              </a>
-            </div>
+            <button type="button" onclick="copyPanelLinkOnly()" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
+              🔗 শুধু লিংক কপি
+            </button>
+          </div>
+
+          <!-- শেয়ার বাটনসমূহ (Messenger, WhatsApp, Preview, System Share) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+            <button type="button" onclick="sharePanelMessageToMessenger()" class="bg-[#0084FF] hover:bg-[#0073e6] text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <span>💬 Messenger</span>
+            </button>
+            <a id="allFloorsWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5 text-center">
+              <span>📱 WhatsApp</span>
+            </a>
+            <button type="button" onclick="shareAllFloorsViaSystemSheet()" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5">
+              <span>📤 অন্যান্য অ্যাপ</span>
+            </button>
+            <a id="allFloorsPreviewBtn" href="#" target="_blank" rel="noopener noreferrer" class="bg-white hover:bg-slate-200 text-slate-900 text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow transition flex items-center justify-center gap-1.5 text-center">
+              <span>👁️ ওয়েব ভিউ</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1419,32 +1438,102 @@ function copyAllFloorsModalLinkOnly() {
 }
 
 function openMessengerWithFullText(fullMessageText, shareUrl) {
-  if (fullMessageText) {
-    copyTextHelper(fullMessageText);
+  const cleanMessage = (fullMessageText || '').trim();
+  if (cleanMessage) {
+    copyTextHelper(cleanMessage);
   }
   const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  const encodedText = encodeURIComponent(fullMessageText || '');
+  const encodedText = encodeURIComponent(cleanMessage);
 
   if (isMobileDevice) {
-    showToast('💬 Messenger খোলা হচ্ছে... গ্রুপ বা নাম সিলেক্ট করে Send দিন (মেসেজ কপিও করা আছে)');
-    // ফোনে সরাসরি Messenger অ্যাপ খুলে মেসেজ ও লিংকসহ সেন্ড করার ডিপ-লিংক
-    window.location.href = `fb-messenger://share/?link=${encodeURIComponent(shareUrl || '')}&text=${encodedText}`;
-    // যদি কোনো কারণে ব্রাউজার ডিপ-লিংক ব্লক করে তবে ব্যাকআপ হিসেবে মেসেঞ্জার ওয়েব খুলবে
+    showToast('💬 Messenger খোলা হচ্ছে... সম্পূর্ণ মিল তালিকা স্বয়ংক্রিয়ভাবে যাচ্ছে (কপিও করা আছে)');
+    // ফোনে সরাসরি Messenger অ্যাপের compose স্ক্রিনে সম্পূর্ণ বড় মেসেজটি পাঠানোর ডিপ-লিংক
+    window.location.href = `fb-messenger://share/?text=${encodedText}`;
+    // যদি ব্রাউজার ডিপ-লিংক ব্লক করে তবে ব্যাকআপ হিসেবে মেসেঞ্জার ওয়েব খুলবে
     setTimeout(() => {
       if (!document.hidden) {
-        window.open(`https://www.messenger.com/new`, '_blank', 'noopener,noreferrer');
+        window.open('https://www.messenger.com/new', '_blank', 'noopener,noreferrer');
       }
     }, 1500);
   } else {
-    showToast('📋 সম্পূর্ণ মিল তালিকা ও লিংক কপি হয়েছে! Messenger-এ পেস্ট (Paste) করে পাঠান');
+    showToast('📋 সম্পূর্ণ মিল তালিকা কপি হয়েছে! Messenger-এ পেস্ট (Paste) করে পাঠান');
     window.open('https://www.messenger.com/new', '_blank', 'noopener,noreferrer');
   }
 }
 
 function shareAllFloorsToMessengerGroup() {
-  const textToSend = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '';
+  const previewTextarea = $('allFloorsSharePreviewText');
+  const textToSend = (previewTextarea && previewTextarea.value.trim())
+    ? previewTextarea.value.trim()
+    : (latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '');
   const urlToSend = latestAllFloorsShareUrl || $('allFloorsModalLinkInput')?.value || '';
   openMessengerWithFullText(textToSend, urlToSend);
+}
+
+function sharePanelMessageToMessenger() {
+  const panelTextarea = $('panelAllFloorsMessagePreview');
+  const textToSend = (panelTextarea && panelTextarea.value.trim())
+    ? panelTextarea.value.trim()
+    : (latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '');
+  const urlToSend = latestAllFloorsShareUrl || $('allFloorsShareLinkOutput')?.value || '';
+  openMessengerWithFullText(textToSend, urlToSend);
+}
+
+function copyPanelLinkOnly() {
+  const linkVal = $('allFloorsShareLinkOutput')?.value || latestAllFloorsShareUrl;
+  if (!linkVal) return;
+  copyTextHelper(linkVal);
+  showToast('🔗 রিপোর্ট লিংক কপি হয়েছে!');
+}
+
+async function refreshManagerPanelSharePreview(autoOpenPopup = false) {
+  const dateInput = $('allFloorsShareDateInput');
+  const scopeInput = $('allFloorsShareFilterInput');
+  if (!dateInput) return;
+
+  const safeDate = normalizeDateStr(dateInput.value || getSelectedDateSafe());
+  if (!dateInput.value) dateInput.value = safeDate;
+  const scope = scopeInput ? scopeInput.value : 'approved';
+  const generatedUrl = buildAllFloorsShareUrl(safeDate, scope);
+
+  $('allFloorsShareLinkOutput').value = generatedUrl;
+  $('allFloorsPreviewBtn').href = generatedUrl;
+  if ($('panelPreviewDateBadge')) {
+    $('panelPreviewDateBadge').textContent = `📅 ${formatDateBn(safeDate)}`;
+  }
+
+  try {
+    const summaryData = await fetchCombinedFloorsSummary(safeDate, scope);
+    if (summaryData) {
+      const { messageText } = buildAllFloorsShareMessageText(summaryData);
+      latestAllFloorsFullMessage = messageText;
+      latestAllFloorsShareUrl = generatedUrl;
+      if ($('panelAllFloorsMessagePreview')) {
+        $('panelAllFloorsMessagePreview').value = messageText;
+      }
+      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(messageText)}`;
+      $('allFloorsGeneratedBox').classList.remove('hidden');
+
+      if (autoOpenPopup) {
+        openAllFloorsApprovedShareModal(summaryData);
+      }
+    } else {
+      const fallbackMsg = `🏢 খলিফার নীড়-২ ছাত্রাবাস · তারিখ: ${formatDateBn(safeDate)}\nএই তারিখে এখনো নির্বাচিত ফিল্টারে কোনো মিল এন্ট্রি পাওয়া যায়নি।\n\n🔗 রিপোর্ট লিংক:\n${generatedUrl}`;
+      latestAllFloorsFullMessage = fallbackMsg;
+      latestAllFloorsShareUrl = generatedUrl;
+      if ($('panelAllFloorsMessagePreview')) {
+        $('panelAllFloorsMessagePreview').value = fallbackMsg;
+      }
+      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(fallbackMsg)}`;
+      $('allFloorsGeneratedBox').classList.remove('hidden');
+
+      if (autoOpenPopup) {
+        showToast('এই তারিখে এখনো কোনো মিল এন্ট্রি পাওয়া যায়নি, তবে নিচে লিংক তৈরি হয়েছে।');
+      }
+    }
+  } catch (e) {
+    console.warn('Panel share preview refresh error:', e);
+  }
 }
 
 async function shareAllFloorsViaSystemSheet() {
@@ -1639,32 +1728,7 @@ async function generateAllFloorsShareLink() {
     return;
   }
   const safeDate = normalizeDateStr(rawDate);
-  const scope = $('allFloorsShareFilterInput').value || 'approved';
-  const generatedUrl = buildAllFloorsShareUrl(safeDate, scope);
-
-  $('allFloorsShareLinkOutput').value = generatedUrl;
-  $('allFloorsPreviewBtn').href = generatedUrl;
-
-  try {
-    const summaryData = await fetchCombinedFloorsSummary(safeDate, scope);
-    if (summaryData) {
-      const { messageText } = buildAllFloorsShareMessageText(summaryData);
-      latestAllFloorsFullMessage = messageText;
-      latestAllFloorsShareUrl = generatedUrl;
-      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(messageText)}`;
-      openAllFloorsApprovedShareModal(summaryData);
-    } else {
-      const fallbackMsg = `খলিফার নীড়-২ ছাত্রাবাস · তারিখ: ${formatDateBn(safeDate)}\nতারিখ দিয়ে নিজের মিল চেক করুন:\n${generatedUrl}`;
-      latestAllFloorsFullMessage = fallbackMsg;
-      latestAllFloorsShareUrl = generatedUrl;
-      $('allFloorsWhatsappBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(fallbackMsg)}`;
-      showToast('এই তারিখে এখনো কোনো মিল এন্ট্রি পাওয়া যায়নি, তবে লিংক তৈরি হয়েছে।');
-    }
-  } catch (e) {
-    console.warn(e);
-  }
-
-  $('allFloorsGeneratedBox').classList.remove('hidden');
+  await refreshManagerPanelSharePreview(true);
 
   if (navigator.onLine) {
     sb.from('manager_share_links').insert({
@@ -1676,7 +1740,7 @@ async function generateAllFloorsShareLink() {
 }
 
 function copyAllFloorsShareLink() {
-  const toCopy = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value;
+  const toCopy = latestAllFloorsFullMessage || $('panelAllFloorsMessagePreview')?.value || $('allFloorsShareLinkOutput')?.value;
   if (!toCopy) return;
   copyTextHelper(toCopy);
   showToast('📋 সকল তলার মিল বিবরণী ও লিংক কপি হয়েছে!');
@@ -3428,6 +3492,9 @@ async function loadManagerControlPanel() {
   const rejectedContainer = $('managerRejectedList');
   const pendingMgrContainer = $('pendingManagersList');
   const approvedMgrContainer = $('approvedManagersList');
+
+  // ম্যানেজার প্যানেলে ঢোকার সাথে সাথেই সকল তলার পূর্ণাঙ্গ মিল প্রিভিউ ও শেয়ার বক্স লোড হবে
+  refreshManagerPanelSharePreview(false);
 
   pendingContainer.innerHTML = `<p class="text-xs text-slate-400">তথ্য লোড হচ্ছে...</p>`;
   rejectedContainer.innerHTML = `<p class="text-xs text-slate-400">তথ্য লোড হচ্ছে...</p>`;
