@@ -578,7 +578,7 @@
         <div class="space-y-2.5 pt-1">
           <button type="button" onclick="shareAllFloorsToMessengerGroup()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#0084FF] to-[#0066CC] hover:opacity-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-blue-500/30 transition flex items-center justify-center gap-2">
             <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57l-2.88 4.57c-.46.73-1.45.92-2.15.4l-2.32-1.74a.56.56 0 0 0-.68 0l-3.13 2.38c-.42.32-.97-.18-.69-.63l2.88-4.57c.46-.73 1.45-.92 2.15-.4l2.32 1.74c.2.15.48.15.68 0l3.13-2.38c.42-.32.97.18.69.63z"/></svg>
-            <span>💬 কপি করে FB Messenger গ্রুপে পাঠান</span>
+            <span>💬 Messenger-এ পাঠান (সব তথ্য + লিংক)</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1418,13 +1418,33 @@ function copyAllFloorsModalLinkOnly() {
   showToast('🔗 রিপোর্ট লিংক কপি হয়েছে!');
 }
 
-function shareAllFloorsToMessengerGroup() {
-  const textToCopy = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '';
-  if (textToCopy) {
-    copyTextHelper(textToCopy);
+function openMessengerWithFullText(fullMessageText, shareUrl) {
+  if (fullMessageText) {
+    copyTextHelper(fullMessageText);
   }
-  showToast('📋 সম্পূর্ণ মিল তালিকা ও লিংক কপি হয়েছে! এখন Messenger গ্রুপে পেস্ট (Paste) করে পাঠান');
-  window.open(FB_MESSENGER_GROUP_URL, '_blank', 'noopener,noreferrer');
+  const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  const encodedText = encodeURIComponent(fullMessageText || '');
+
+  if (isMobileDevice) {
+    showToast('💬 Messenger খোলা হচ্ছে... গ্রুপ বা নাম সিলেক্ট করে Send দিন (মেসেজ কপিও করা আছে)');
+    // ফোনে সরাসরি Messenger অ্যাপ খুলে মেসেজ ও লিংকসহ সেন্ড করার ডিপ-লিংক
+    window.location.href = `fb-messenger://share/?link=${encodeURIComponent(shareUrl || '')}&text=${encodedText}`;
+    // যদি কোনো কারণে ব্রাউজার ডিপ-লিংক ব্লক করে তবে ব্যাকআপ হিসেবে মেসেঞ্জার ওয়েব খুলবে
+    setTimeout(() => {
+      if (!document.hidden) {
+        window.open(`https://www.messenger.com/new`, '_blank', 'noopener,noreferrer');
+      }
+    }, 1500);
+  } else {
+    showToast('📋 সম্পূর্ণ মিল তালিকা ও লিংক কপি হয়েছে! Messenger-এ পেস্ট (Paste) করে পাঠান');
+    window.open('https://www.messenger.com/new', '_blank', 'noopener,noreferrer');
+  }
+}
+
+function shareAllFloorsToMessengerGroup() {
+  const textToSend = latestAllFloorsFullMessage || $('allFloorsShareLinkOutput')?.value || '';
+  const urlToSend = latestAllFloorsShareUrl || $('allFloorsModalLinkInput')?.value || '';
+  openMessengerWithFullText(textToSend, urlToSend);
 }
 
 async function shareAllFloorsViaSystemSheet() {
@@ -1986,10 +2006,10 @@ function copyTextHelper(text) {
 }
 
 function shareViaPlatform(platform) {
-  copyTextHelper(latestShareText || latestShareUrl);
+  const fullMsg = latestShareText || latestShareUrl;
+  copyTextHelper(fullMsg);
   if (platform === 'messenger') {
-    showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Messenger-এ পেস্ট করে পাঠান');
-    window.open(FB_MESSENGER_GROUP_URL, '_blank', 'noopener,noreferrer');
+    openMessengerWithFullText(fullMsg, latestShareUrl);
   } else if (platform === 'instagram') {
     showToast('📋 মেসেজ ও লিংক কপি হয়েছে! Instagram DM-এ পেস্ট করে পাঠান');
     window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
